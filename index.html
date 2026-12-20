@@ -320,6 +320,47 @@ html.training #trainPanel{display:block}
 @media (max-height:440px){#trainPanel{top:34px;width:min(300px,44vw)}.tpr{margin-bottom:4px}.tpr .seg button{padding:3px 4px;font-size:11px}}
 .mcard .art.trn{height:52%;right:-6px}
 @media (max-height:440px){#skHelp{display:none}}
+
+/* v8.9 menu motion (Khoi picked A + M2 + M3 + M4 + hover pop). Only transform/opacity, all off under reduced motion. */
+#menu .home{z-index:1}
+.mcard .art{transform-origin:50% 100%;transition:scale .22s ease-out}
+@media (hover:hover){
+ .mcard{transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .15s,box-shadow .2s}
+ .mcard:hover{transform:translateY(-7px) scale(1.015);box-shadow:0 20px 40px #000b}
+ .mcard:hover .art{scale:1.05}
+}
+.mShine{position:absolute;pointer-events:none;overflow:hidden;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
+.mShine::after{content:'';position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#fff9 50%,transparent)}
+.mFloat{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.mFeather{position:absolute;bottom:-40px;width:22px;height:13px;opacity:.14}
+.mFeather svg{width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:no-preference){
+ /* A: breathe */
+ .mcard .art{animation:mBreath 3.4s ease-in-out infinite}
+ .mcard:nth-child(2) .art{animation-delay:-.9s}.mcard:nth-child(3) .art{animation-delay:-1.8s}.mcard:nth-child(4) .art{animation-delay:-2.6s}
+ /* M2: shine on logo + title, feathers drifting up */
+ .mShine::after{animation:mShine 6s ease-in-out infinite}
+ .htitle h1,.htitle h1 span{background:linear-gradient(100deg,var(--ink) 42%,#ffe2bf 50%,var(--ink) 58%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mTitle 6s ease-in-out infinite}
+ .htitle h1 span{background-image:linear-gradient(100deg,var(--acc) 42%,#ffe2bf 50%,var(--acc) 58%)}
+ .mFeather{animation:mDrift linear infinite}
+ /* M3: cards slide in when the menu opens; Play button glows */
+ .mEnter .mcard,.mEnter .strip .sbox,.mEnter .hbar{animation:mIn .55s cubic-bezier(.2,.8,.2,1) backwards}
+ .mEnter .hbar{animation-duration:.45s}
+ .mEnter .mcard:nth-child(2){animation-delay:.07s}.mEnter .mcard:nth-child(3){animation-delay:.14s}.mEnter .mcard:nth-child(4){animation-delay:.21s}
+ .mEnter .strip .sbox{animation-delay:.28s}.mEnter .strip .sbox+.sbox{animation-delay:.33s}.mEnter .strip .sbox+.sbox+.sbox{animation-delay:.38s}
+ #bPractice{position:relative}
+ #bPractice::after{content:'';position:absolute;inset:-3px;border-radius:12px;box-shadow:0 0 22px 5px #f5a04aaa;opacity:0;animation:mGlow 2.4s ease-in-out infinite;pointer-events:none}
+ /* M4: picked player bobs */
+ .chc.sel img{animation:mBob 1.5s ease-in-out infinite}
+ .chc img{transition:scale .15s}.chc:hover img{scale:1.06}
+}
+@keyframes mBreath{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes mShine{0%,70%{left:-60%}88%,100%{left:130%}}
+@keyframes mTitle{0%,72%{background-position:100% 0}92%,100%{background-position:0 0}}
+@keyframes mDrift{0%{transform:translate(0,0) rotate(-70deg)}50%{transform:translate(40px,-55vh) rotate(-110deg)}100%{transform:translate(-10px,-115vh) rotate(-70deg)}}
+@keyframes mIn{from{opacity:0;transform:translateY(26px)}}
+@keyframes mGlow{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes mBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
 </style>
 </head>
 <body>
@@ -380,13 +421,10 @@ html.training #trainPanel{display:block}
       </div>
       <div class="mcard" id="cTour">
         <span class="tagl">Knockout</span><h2 class="mh">Tourna&shy;ment</h2>
-        <div class="seg tseg"><button data-tk="0">Vs bots</button><button data-tk="1">Online</button></div>
-        <div class="seg tseg"><button data-tf="1">Singles</button><button data-tf="2">Doubles</button></div>
-        <div class="opts"><button class="chip sel" data-ts="4">4 players</button><button class="chip" data-ts="8">8 players</button></div>
-        <div class="opts" id="tJoinRow" style="display:none"><input id="inCodeT" maxlength="4" placeholder="CODE" aria-label="Tournament room code" autocomplete="off" style="width:96px"><button class="btn" id="bJoinT">Join</button></div>
+        <p class="mp">Make a knockout room. Friends join with the code on the Online card, bots fill empty seats. Singles or doubles.</p>
         <div class="st" id="tourMenuSt"></div>
         <img class="art" src="sprites/valdemar/cheer.png" alt="">
-        <div class="cta"><button class="btn main" id="bTour">Start</button></div>
+        <div class="cta"><button class="btn main" id="bTour">Create room</button></div>
       </div>
       <div class="mcard">
         <span class="tagl">Lab</span><h2 class="mh">Training</h2>
@@ -557,36 +595,38 @@ const OTHER_SWEET_K = 0.94; // v5.0: sweet spot of all shots except the jump sma
 // v5.1 (Khoi chose B): sweet zone size per shot (1 = ACC.sweet). Attacking shots are harder to hit sweet, defensive ones easier.
 const SWEET_K = { js: JS_SWEET_K, s: 0.90, c: OTHER_SWEET_K, d: 1.0, low: 1.05 };
 // v5.1 (Khoi chose D): how often bots hit the sweet spot (Easy / Medium / Hard), for a clear; other shots scale with SWEET_K.
-const BOT_SWEET = [0.18, 0.27, 0.36];
+const BOT_SWEET = [0.18, 0.27, 0.3];   // v9.1 2A: Hard 0.36 -> 0.3
 const SWEET_ALL = 0.9;      // v5.1 (Khoi): every sweet zone 10% smaller on top of SWEET_K (bots follow too)
 const JS_SWEET_FAST = 1.1;   // v2.8: a jump smash in the sweet spot flies 10% faster
 const SHOT_PHYS = { s: { k: 1.33 } };   // v3.0: ground drop back to normal physics (as in v2.6)
 const JDROP_FAST = 1.1;   // v3.0: a jump drop flies 10% faster than a ground drop
 // v3.0: online, a jump smash flies longer by half the ping (max LAG_MAX s), because lag compensation pushes the shuttle ahead by about that much.
 const LAG_MAX = 0.15;
-const VERSION = '8.8';                       // shown small in the top-left corner of the game screen
+const VERSION = '9.2';                       // shown small in the top-left corner of the game screen
 const WIN = 11, CAP = 15;
 // v5.3 SKILLS. In skill mode every player gets one random skill when a match starts.
 // Press S (or the SKILL button) to get it ready; it fires on your next fitting shot. After it fires, it recharges for SKILL_CD points.
 const SKILLS = [
-  { id: 'thunder', name: 'Thunder Smash', short: 'THUNDER', col: '#ffd84d', info: 'Your next smash flies 27% faster, with less error.' },
+  { id: 'thunder', name: 'Thunder Smash', short: 'THUNDER', col: '#ffd84d', info: 'Your next smash flies 46% faster, with less error. Whoever returns it loses ' + 25 + ' stamina and returns it less accurately.' },
   { id: 'fake', name: 'Fake Shot', short: 'FAKE SHOT', col: '#c39bff', info: 'Your next shot splits into 3 shuttles on the same path: 1 real, 2 fakes.' },
   // v6.1 (Khoi: 1A 2A 3A)
   { id: 'tele', name: 'Teleport', short: 'TELEPORT', col: '#4fc3ff', cd: 4, info: 'Press it while the shuttle is on your side: you blink right to the shuttle (in the air for a jump smash if it is high) and time slows down for a moment.' },
-  { id: 'wind', name: 'Second Wind', short: 'SECOND WIND', col: '#6fe08a', info: 'Instantly refills your stamina and you run 15% faster for 3 seconds.' },
+  { id: 'wind', name: 'Second Wind', short: 'SECOND WIND', col: '#6fe08a', info: 'Refills your stamina, you run 15% faster for 3 seconds, and your next 3 hits get a bigger sweet spot, 15% more reach and never go out or into the net.' },
   { id: 'feather', name: 'Feather Touch', short: 'FEATHER', col: '#e8e2ff', info: 'Your next drop is a perfect net shot: it just clears the net and falls almost straight down.' },
 ];
 const skCd = k => SKILLS[k.i].cd || SKILL_CD;   // points to recharge for this player's skill
 const SKILL_CD = 3;                                  // points to recharge after a skill was used
-const THUNDER = { fast: 1.272, err: 0.7, botWhiff: 0.15 };   // speed x1.272 (v6.6, Khoi: 6% faster than x1.2), error spread x0.7, bots miss it 15% more often
+const THUNDER = { fast: 1.463, err: 0.7, botWhiff: 0.15, retSt: 25, retErr: 1.3 };   // v9.2 (Khoi): speed x1.272 -> x1.463 (+15%). v9.1 (Khoi 4B): whoever returns it loses retSt stamina, return error x1.3   // speed x1.272 (v6.6, Khoi: 6% faster than x1.2), error spread x0.7, bots miss it 15% more often
 // v5.5 Fake Shot (Khoi picked C): 3 shuttles fly the SAME path, stacked one above the other; the gap grows along the path
 // (k px per px flown, at most max px). The real one is randomly the top, middle or bottom one.
 // The 2 fakes fade out after the net: fully gone at 'fade' of the way from the net to where the real one lands.
 const FAKE = { fade: 0.8, alpha: 0.4 };   // fakes vanish at 80% of their net -> landing way; drawn at 40% opacity (v6.8, Khoi: more see-through)
 // Bots: chance to use the skill when it fits [Easy, Medium, Hard]; chance to chase a fake shuttle (2 of 3 are fake, so random = 0.67)
-const BOT_SKILL = { thunder: [0.35, 0.55, 0.75], fake: [0.12, 0.2, 0.3], fooled: [0.67, 0.6, 0.5],
+const BOT_SKILL = { thunder: [0.35, 0.55, 0.55], fake: [0.12, 0.2, 0.3], fooled: [0.67, 0.6, 0.5],
   tele: [0.3, 0.5, 0.7], feather: [0.3, 0.5, 0.7], windSt: [25, 35, 45] };   // v6.1: tele = chance on a far incoming shot; windSt = stamina at which bots use Second Wind
-const WIND = { spd: 1.15, t: 3 };
+const MATCH_END_WAIT = 3;   // v9.1 (Khoi 1C): seconds between the match-winning point and the end menu (practice: any key / tap skips)
+let finAt = 0;
+const WIND = { spd: 1.15, t: 3, hits: 3, sweet: 1.5, reach: 1.15 };   // v9.1 (Khoi 5B): next 3 hits: sweet zone x1.5, safe shots (no Out / Net), reach +15%
 const TELE = { ahead: 0.12, slow: 0.35, slowT: 0.55, ease: 0.35, cut: 0.08 };   // Teleport: aim at where the shuttle is in 0.12 s; then everyone runs at 0.35x for 0.55 game-seconds (~1.4 s real), easing back to normal over the last 35% (v6.4, Khoi: longer slow-mo)
 // v6.2 TRAINING (Khoi: A + B, all tools, M1): practice with no score against a shuttle machine (feed) or a bot (rally).
 const TRAIN_FEED = { delay: [1.4, 0.9, 0.5], muzzle: [845, 300], mix: ['c', 'c', 's', 'd'] };   // delay before each feed (s) by speed
@@ -649,16 +689,21 @@ const FUN_NAMES = ['Smash Cat', 'Net Ninja', 'Drop Queen', 'Alley King', 'Feathe
 // Bots, per difficulty [Easy, Medium, Hard]:
 // spd = run speed, react = seconds between decisions, err = position error, miss = timing error (0..1),
 // whiff = chance to miss the shuttle completely, xerr = extra shot error in px (more Out / Net shots).
-const BOT = { spd:[0.68,0.8,0.92], react:[0.36,0.27,0.16], err:[78,50,18], miss:[0.85,0.65,0.4], whiff:[0.12,0.1,0.06], xerr:[68,60,30], defW:[0,0,0.08],
+const BOT = { spd:[0.68,0.8,0.88], react:[0.36,0.27,0.2], err:[78,50,26], miss:[0.85,0.65,0.46], whiff:[0.12,0.1,0.07], xerr:[68,60,38], defW:[0,0,0.08],
   deep:[0.15,0.3,0.45], smash:[0.2,0.5,0.75], jump:[0.1,0.4,0.75] };
 // v2.7: bots in singles (1v1) are harder at every level: faster, quicker to react, fewer errors, more attacking. Doubles uses BOT.
-const BOT1 = { spd:[0.74,0.87,0.94], react:[0.3,0.22,0.14], err:[60,38,12], miss:[0.75,0.55,0.32], whiff:[0.08,0.06,0.03], xerr:[52,44,20], defW:[0,0,0.12],
+const BOT1 = { spd:[0.74,0.87,0.94], react:[0.3,0.22,0.18], err:[60,38,22], miss:[0.75,0.55,0.32], whiff:[0.08,0.06,0.03], xerr:[52,44,30], defW:[0,0,0.12],
   deep:[0.25,0.4,0.55], smash:[0.3,0.6,0.8], jump:[0.2,0.5,0.8] };
-const bv = (key, d) => (S.md === 1 ? BOT1 : BOT)[key][d];   // bot value for the current mode
+const lv = (a, d) => { const i = Math.floor(d), f = d - i; return f ? a[i] + (a[Math.min(a.length - 1, i + 1)] - a[i]) * f : a[i]; };   // v9.1: level d may be between two columns (tournament rounds)
+const bv = (key, d) => lv((S.md === 1 ? BOT1 : BOT)[key], d);   // bot value for the current mode
+// v9.1 (Khoi 2C): in a tournament the bots get harder each round: the first round is one level below the picked level,
+// the final is the picked level, rounds in between are in between (Easy stays Easy). S.tl is set by tourPlay (host / practice only).
+const botD = () => S && S.tl !== undefined ? S.tl : diff;
+function tourLv(r) { const R = tour ? tour.rd.length : 1; return diff <= 0 ? 0 : Math.max(0, diff - 1 + (R > 1 ? r / (R - 1) : 1)); }
 // v7.0 (Khoi: doubles bots too good, the net player reacts too fast): in doubles every bot waits a moment after the other
 // team hits before it moves or swings (netReact for the front player, backReact for the back one), and a shuttle that
 // crosses low and tight over the tape (within netZone px of the net, below NET_TOP - 30) is missed netWhiff of the time.
-const DBL = { on: 1, netReact: [0.32, 0.26, 0.2], backReact: [0.1, 0.07, 0.05], netWhiff: [0.5, 0.4, 0.3], netZone: 70, late: 0.2, lateT: 0.15, upAt: 200, backAt: 280 };
+const DBL = { on: 1, netReact: [0.32, 0.26, 0.23], backReact: [0.1, 0.07, 0.06], netWhiff: [0.5, 0.4, 0.35], netZone: 70, late: 0.2, lateT: 0.15, upAt: 200, backAt: 280 };
 const COLORS = ['#ff5a5f', '#2bb5a8', '#ff9f43', '#6c8cff'];   // jersey colors P1..P4
 const TEAM_COL = ['#f5a04a', '#f6f2e2'];   // logo colors: orange left, cream right
 
@@ -756,7 +801,7 @@ function newState(md, ctrls) {
 function newMatch() {
   S.sc = [0, 0]; S.sv = S.md === 2 ? 2 : 0; S.w = -1; S.mid++; S.lr = 0; S.gw = [0, 0];
   S.stats = S.players.map(() => ({ sm: 0, wn: 0, er: 0, sw: 0 }));   // smashes, winners, errors, sweet-spot hits
-  for (const p of S.players) p.st = 100;
+  for (const p of S.players) { p.st = 100; p.sw2 = 0; }
   for (const g of gInfo.values()) g.hc = 0;
   dealSkills();
   resetPoint();
@@ -790,7 +835,7 @@ function pointTo(t, why) {
     S.gw[gw]++;
     if ((S.bo || 1) > 1 && S.gw[gw] < Math.ceil(S.bo / 2)) {   // v5.4 best of 3: this game is over, the match goes on
       S.ph = 'game'; S.timer = 3; S.msg = 'Game ' + (S.gw[0] + S.gw[1]) + ' to ' + (gw === 0 ? 'Left side' : 'Right side') + ' · Games ' + S.gw[0] + '–' + S.gw[1];
-    } else { S.ph = 'over'; S.w = gw; S.timer = 0; S.se[S.w]++; }
+    } else { S.ph = 'fin'; S.w = gw; S.timer = MATCH_END_WAIT; S.se[S.w]++; finAt = performance.now(); }   // v9.1: watch the last shot, then the end menu
   } else { S.ph = 'point'; S.timer = trOn() ? 0.6 : 1.3; }
   sfx('pt');
 }
@@ -846,7 +891,7 @@ function selfSkill(p) {
   const k = S.sk && S.sk[p.slot]; if (!k || !k.arm || !S.players[p.slot]) return;
   const id = SKILLS[k.i].id; let ox = p.x;
   if (id !== 'wind') return;
-  p.st = 100; p.boost = WIND.t;
+  p.st = 100; p.boost = WIND.t; p.sw2 = WIND.hits;
   skUsed(p, id, ox);
 }
 function skUsed(p, id, ox) {   // a self skill fired: recharge, effects, tell the others
@@ -1005,7 +1050,8 @@ function stepB(b, dt) {
   if (yc !== null && yc < NET_TOP - R) yc = null;                       // flew over the net
   if (yc === null && netDist(b.x, b.y) < R && netDist(px, py) >= R) yc = Math.max(b.y, NET_TOP - R);
   if (yc === null) return;
-  const side = Math.sign(px - NETX) || -Math.sign(b.vx) || -1;           // the side the shuttle came from (the hitter's side)
+  const side = -Math.sign(b.vx) || Math.sign(px - NETX) || -1;           // the side the shuttle came from (the hitter's side); v9.1: from its flight direction,
+                                                                         // because a shuttle right on the net line was read as coming from the other side (a Feather Touch rolled back)
   const u = b.ns === undefined ? 0.5 : b.ns, u2 = frac(u * 7.31 + 0.37);   // same numbers on host and guest
   if (yc <= NET_TOP + NETP.cord) {                                       // net cord: touched the white tape on top
     const top = Math.max(0, Math.min(1, (NET_TOP + NETP.cord - yc) / (R + NETP.cord)));
@@ -1091,7 +1137,12 @@ function doHit(slot, kind, bx, by, r1, r2, air, ad, q, sw, lx, sk) {   // sw: sw
   const th = sk === 'thunder' && kind === 's';
   if (th) { fast = (fast || 1) * THUNDER.fast; q = Math.round(q * THUNDER.err); }   // Thunder Smash: faster and more accurate
   if (S.b.ft) q = Math.round(q * FEATHER.err);   // returning a Feather Touch is harder
+  if (S.b.th && kind !== 'sh' && kind !== 'ss' && pl) {   // v9.1: returning a Thunder Smash hurts (the owner of the player sends its stamina, so this also works online)
+    q = Math.round(q * THUNDER.retErr); useSta(pl, THUNDER.retSt); burst(pl.x, pl.y - 90, '#ffd84d', 10); pl.thHit = 0.9;
+  }
   const ft = sk === 'feather' && kind === 'd';
+  const safe = pl && pl.sw2 > 0 && kind !== 'sh' && kind !== 'ss';   // v9.1 Second Wind: no aim error, so it never goes Out or into the Net
+  if (safe) { q = 0; pl.sw2--; }
   const v = ft ? featherAim(t, bx, by, r1) : aim(kind, t, bx, by, r1, r2, air, ad, q, fast, 0, kind === 's' && air ? lx : 0, sweet);
   S.srv = kind === 'sh' || kind === 'ss';   // true until someone returns the serve
   Object.assign(S.b, { x: bx, y: by, vx: v.vx, vy: v.vy, k: v.k, g: v.g, held: 0, ns: frac(r1 * 9301.7 + r2 * 49297.3), ev: null });
@@ -1276,7 +1327,8 @@ const REACH_K = 0.6;
 const hitZone = (p, b) => SWEET_OFF[p.air ? 'air' : b.y > p.y - 95 ? 'low' : 'oh'];
 function sweetC(p, b, k) { const c = contact(p), o = hitZone(p, b); return { x: c.x + p.f * o.x * (k || 1), y: c.y + o.y * (k || 1) }; }
 const reachC = (p, b) => sweetC(p, b, REACH_K);
-function inReach(p, b) { const c = reachC(p, b); return Math.hypot(b.x - c.x, b.y - c.y) < REACH && !behindHead(p, b); }
+const reachOf = p => p && p.sw2 > 0 ? REACH * WIND.reach : REACH;   // v9.1: Second Wind swing reach
+function inReach(p, b) { const c = reachC(p, b); return Math.hypot(b.x - c.x, b.y - c.y) < reachOf(p) && !behindHead(p, b); }
 
 // =====================================================================
 // 4. PLAYERS + BOTS
@@ -1326,15 +1378,16 @@ function isSweet(p, kind, air, ad, q) {   // undo spread() to get back the timin
   const m2 = ((q + 0.5) / (k * (ad > 0 ? ACC.deep : 1) * tired) - ACC.base) / ACC.timing;
   return m2 <= ACC.sweetFx * ACC.sweetFx;
 }
-function sweetK(p, kind, air, b) {   // v5.1: sweet zone size for this shot (see SWEET_K)
-  if (air && kind === 's') return SWEET_K.js * SWEET_ALL;
-  if (!air && b.y > p.y - 95) return SWEET_K.low * SWEET_ALL;   // low shots (lifts, net shots)
-  return (SWEET_K[kind] || OTHER_SWEET_K) * SWEET_ALL;
+function sweetK(p, kind, air, b) {   // v5.1: sweet zone size for this shot (see SWEET_K); v9.1: x WIND.sweet during Second Wind
+  const w = p && p.sw2 > 0 ? WIND.sweet : 1;
+  if (air && kind === 's') return SWEET_K.js * SWEET_ALL * w;
+  if (!air && b.y > p.y - 95) return SWEET_K.low * SWEET_ALL * w;   // low shots (lifts, net shots)
+  return (SWEET_K[kind] || OTHER_SWEET_K) * SWEET_ALL * w;
 }
 function timingMiss(p, b) {   // 0 = shuttle in the middle of the sweet spot, 1 = far from it (see SWEET_OFF)
   const c = sweetC(p, b);
   const dist = Math.hypot(b.x - c.x, b.y - c.y) / sweetK(p, p.shot, p.air, b);   // zone size per shot (v5.1)
-  return Math.max(0, Math.min(1, (dist - ACC.sweet) / (REACH - ACC.sweet)));
+  return Math.max(0, Math.min(1, (dist - ACC.sweet) / (reachOf(p) - ACC.sweet)));
 }
 // v8.6: online doubles, two teammates hit the same shuttle -> the host keeps the one hit EARLIER (within MATE.win ms), see mateEarlier().
 // (v8.7, Khoi: the "closer teammate gets it" rule was removed; both teammates may always swing.)
@@ -1364,8 +1417,8 @@ function predict(t, src) {   // where the shuttle comes down to racket height on
 // (right SMART.read of the time). B: remembers your last SMART.mem shots from each court zone (front/middle/back) and waits
 // where you usually hit from there; a wrong guess follows your habit. C: hits to the open court (drop when you are back,
 // deep clear when you are at the net). SMART.slow of the time it reacts late (SMART.slowT seconds).
-const SMART = { read: 0.5, slow: 0.25, slowT: [0.14, 0.22], mem: 6, lean: 0.25 };   // v5.2: read 0.7 -> 0.5 (more wrong guesses), lean 0.35 -> 0.25
-const isSmart = () => S.md === 1 && diff === 2;
+const SMART = { read: 0.4, slow: 0.25, slowT: [0.14, 0.22], mem: 6, lean: 0.25 };   // v5.2: read 0.7 -> 0.5 (more wrong guesses), lean 0.35 -> 0.25
+const isSmart = () => S.md === 1 && botD() === 2;
 const zoneOf = x => { const d = Math.abs(x - NETX); return d < 170 ? 0 : d < 320 ? 1 : 2; };   // 0 front, 1 middle, 2 back
 function shotSpot(kind, airTall, team) {   // rough landing spot (x) of a shot hit by 'team', middle of the AIM range
   const key = kind === 's' ? (airTall ? 's' : 'dv') : kind === 'd' ? 'd' : 'c';
@@ -1420,7 +1473,7 @@ function fakeTx(p) {
   if (!fakeOn() || S.lh === p.team) return null;
   if (ai.fkFor !== S.hs) {   // pick once: a fake (fooled) or the real one; a fake comes down to racket height at another spot
     ai.fkFor = S.hs; ai.fkX = null;
-    if (Math.random() < BOT_SKILL.fooled[diff]) { const fs = S.fk.f.filter(Boolean); if (fs.length) { ai.fkO = fs[Math.random() < 0.5 ? 0 : fs.length - 1]; ai.fkX = ai.fkO.lx; } }
+    if (Math.random() < lv(BOT_SKILL.fooled, botD())) { const fs = S.fk.f.filter(Boolean); if (fs.length) { ai.fkO = fs[Math.random() < 0.5 ? 0 : fs.length - 1]; ai.fkX = ai.fkO.lx; } }
   }
   if (ai.fkX === null || !fakeState(S.fk, ai.fkO, fakeT(S.fk, S.b.x)).a) return null;   // once that fake is gone the bot sees the real one
   return ai.fkX - p.f * (16 + SWEET_OFF.oh.x * REACH_K);
@@ -1435,14 +1488,14 @@ function feeder(p, dt) {   // v6.2 training machine: stands still at the back an
   doHit(p.slot, kind, mx, by, Math.random(), Math.random(), 0, Math.floor(Math.random() * 3) - 1, 6, false);
 }
 function bot(p, dt) {
-  const ai = p.ai, d = diff;
+  const ai = p.ai, d = botD();
   p.in.l = p.in.r = 0;
   if (skReady(p.slot) && S.ph === 'rally') {   // v6.1: Second Wind when tired; Teleport on a far incoming shot
     const id = SKILLS[S.sk[p.slot].i].id;
-    if (id === 'wind' && p.st < BOT_SKILL.windSt[d]) armSkill(p.slot);
+    if (id === 'wind' && p.st < lv(BOT_SKILL.windSt, d)) armSkill(p.slot);
     if (id === 'tele' && S.lh >= 0 && S.lh !== p.team && !S.b.held && ownSide(p, S.b.x) && ai.tkFor !== S.hs) {   // once per shot, when it is on my side
       const far = Math.abs(teleTarget(p) - p.x) > 150 || (S.b.y < NET_TOP - 60 && S.b.vy > 0 && Math.abs(S.b.x - p.x) > 90);
-      if (far || Math.abs(S.b.x - NETX) > 120) { ai.tkFor = S.hs; if (far && Math.random() < BOT_SKILL.tele[d]) armSkill(p.slot); }
+      if (far || Math.abs(S.b.x - NETX) > 120) { ai.tkFor = S.hs; if (far && Math.random() < lv(BOT_SKILL.tele, d)) armSkill(p.slot); }
     }
   }
   selfSkill(p);
@@ -1456,7 +1509,7 @@ function bot(p, dt) {
     if (S.md === 2 && DBL.on && S.lh !== p.team && ai.dHs !== S.hs) {   // v7.0: doubles reaction delay after each opponent hit
       ai.dHs = S.hs; const mate = S.players[(p.slot + 2) % 4];
       ai.front = !mate || Math.abs(p.x - NETX) < Math.abs(mate.x - NETX);
-      ai.wait = (ai.front ? DBL.netReact : DBL.backReact)[d] * rnd(0.7, 1.3) + (Math.random() < DBL.late ? DBL.lateT * rnd(0.7, 1.3) : 0);   // sometimes a late read, like a person ai.netW = mate && mate.ai.dHs === S.hs ? mate.ai.netW : Math.random() < DBL.netWhiff[d];   // one roll per team and shot
+      ai.wait = lv(ai.front ? DBL.netReact : DBL.backReact, d) * rnd(0.7, 1.3) + (Math.random() < DBL.late ? DBL.lateT * rnd(0.7, 1.3) : 0);   // sometimes a late read, like a person ai.netW = mate && mate.ai.dHs === S.hs ? mate.ai.netW : Math.random() < lv(DBL.netWhiff, d);   // one roll per team and shot
     }
     if (ai.wait > 0) ai.wait -= dt;
     if (ai.wait > 0 && S.lh !== p.team) { p.in.l = p.in.r = 0; movePlayer(p, dt, bv('spd', d)); return; }   // still reading the shot
@@ -1469,7 +1522,7 @@ function bot(p, dt) {
         if (ai.outFor !== S.hs) {   // v7.4: is this shot going out behind my back line? decide once whether to leave it
           ai.outFor = S.hs; const q = { x: S.b.x, y: S.b.y, vx: S.b.vx, vy: S.b.vy, k: S.b.k, g: S.b.g };
           for (let i = 0; i < 700 && q.y < FLOOR; i++) stepB2(q, 1 / 120);
-          ai.leave = ownSide(p, q.x) && Math.abs(q.x - NETX) > HALF + 8 && Math.random() < OUT_LEAVE[d];
+          ai.leave = ownSide(p, q.x) && Math.abs(q.x - NETX) > HALF + 8 && Math.random() < lv(OUT_LEAVE, d);
         }
         let mine = !ai.leave;
         if (S.md === 2) {
@@ -1491,13 +1544,13 @@ function bot(p, dt) {
     }
     // swing
     const rc = reachC(p, S.b);
-    if (p.cd <= 0 && S.lh !== p.team && !(ai.leave && ai.outFor === S.hs) && inReach(p, S.b) && ownSide(p, S.b.x) && Math.hypot(S.b.x - rc.x, S.b.y - rc.y) < REACH - 8) {
+    if (p.cd <= 0 && S.lh !== p.team && !(ai.leave && ai.outFor === S.hs) && inReach(p, S.b) && ownSide(p, S.b.x) && Math.hypot(S.b.x - rc.x, S.b.y - rc.y) < reachOf(p) - 8) {
       const r = Math.random();
       const o = smart && S.players.find(q => q.team !== p.team);
       const key = o ? smartShot(p, o) : S.b.y < NET_TOP - 25 && r < bv('smash', d) ? 'k' : r < 0.65 ? 'j' : 'd';
       if (skReady(p.slot)) {   // v5.3: bots use their skill sometimes (Thunder only on a smash)
         const id = SKILLS[S.sk[p.slot].i].id;
-        if (id === 'thunder' ? key === 'k' && Math.random() < BOT_SKILL.thunder[d] : id === 'feather' ? key === 'd' && Math.random() < BOT_SKILL.feather[d] : id === 'fake' && Math.random() < BOT_SKILL.fake[d]) armSkill(p.slot);
+        if (id === 'thunder' ? key === 'k' && Math.random() < lv(BOT_SKILL.thunder, d) : id === 'feather' ? key === 'd' && Math.random() < lv(BOT_SKILL.feather, d) : id === 'fake' && Math.random() < lv(BOT_SKILL.fake, d)) armSkill(p.slot);
       }
       press(p, key);
     }
@@ -1514,7 +1567,7 @@ function bot(p, dt) {
       if (h.kind === 'd') ad = z === 2 ? -1 : 0; else if (h.kind === 'c') ad = z === 0 ? 1 : ad;
     }
     const bm = rnd(0, bv('miss', d));
-    doHit(p.slot, h.kind, h.x, h.y, h.r1, h.r2, h.a, ad, spread(p, h.kind, ad, bm, h.a) + Math.round(rnd(0, bv('xerr', d))), bm <= bv('miss', d) * Math.min(1, BOT_SWEET[d] * sweetK(p, h.kind, h.a, h) / OTHER_SWEET_K), undefined, takeSkill(p.slot, h.kind));   // v5.1: bot sweet chance BOT_SWEET
+    doHit(p.slot, h.kind, h.x, h.y, h.r1, h.r2, h.a, ad, spread(p, h.kind, ad, bm, h.a) + Math.round(rnd(0, bv('xerr', d))), bm <= bv('miss', d) * Math.min(1, lv(BOT_SWEET, d) * sweetK(p, h.kind, h.a, h) / OTHER_SWEET_K), undefined, takeSkill(p.slot, h.kind));   // v5.1: bot sweet chance BOT_SWEET
   }
 }
 
@@ -1818,6 +1871,7 @@ function hostSetup() {
       gi.ue = m.ue[0]; const k = S.sk[slot];
       if (k) { k.arm = 0; k.cd = skCd(k); }
       const pp = S.players[slot];
+      if (pp && m.ue[1] === 'wind') pp.sw2 = WIND.hits;   // v9.1: the host counts the guest's Second Wind hits too
       if (pp && m.p) { useFx(slot, m.ue[1], m.ue[2], m.p[0]); skillPop(m.ue[1]); if (m.ue[1] === 'tele') { S.slo = TELE.slowT; S.sloHs = S.hs; } S.ue = [++ueN, slot, m.ue[1], m.ue[2], m.p[0]]; }
     }
     const p = S.players[slot]; if (!p || !m.p) return;
@@ -1903,7 +1957,7 @@ function hostSnapshot() {
     pg: roster.map(id => (gInfo.get(id) || {}).ping || 0),
     b: [r(S.b.x), r(S.b.y), r(S.b.vx), r(S.b.vy), S.b.held, S.b.ns === undefined ? 0.5 : +S.b.ns.toFixed(5), +(S.b.k || DRAG).toFixed(3), S.b.g || G, S.b.th ? 1 : 0, S.b.ft ? 1 : 0], nf: S.nf || 0, nk: S.nk || '',
     skm: S.skm, wn: S.win, bo: S.bo, gw: S.gw, sk: S.sk.map(k => k ? [k.i, k.cd, k.arm] : 0),
-    ue: S.ue || 0,
+    ue: S.ue || 0, w2: S.players.map(p => p.sw2 | 0),
     fk: S.fk && S.fk.f ? [S.fk.id, r(S.fk.x0), r(S.fk.y0), +S.fk.k.toFixed(3), S.fk.g, r(S.fk.rvx), r(S.fk.lx), S.fk.f.map(q => q ? [q.vx, q.vy, q.lx] : 0)] : 0,
     p: S.players.map(p => {   // v7.6: guests' newest real positions + the host time they were there (others draw them in step with the shuttle)
       const g = p.ctrl === 'net' ? gInfo.get(roster[p.slot]) : null, a = g && g.raw ? g.raw : null;
@@ -1914,7 +1968,7 @@ function hostSnapshot() {
   };
   // Room info (slots, names, ready) changes rarely: send it for a short time after a change, and once a second.
   if (now < metaUntil || now - metaAt > 1000) { m.mt = hostMeta(); metaAt = now; }
-  if (S.ph === 'over') { m.st = S.stats.map(s => [s.sm, s.wn, s.er, s.sw]); m.lr = S.lr; m.rv = rematchVotes(); }
+  if (S.ph === 'over' || S.ph === 'fin') { m.st = S.stats.map(s => [s.sm, s.wn, s.er, s.sw]); m.lr = S.lr; m.rv = rematchVotes(); }
   return m;
 }
 function rematchVotes() {   // [players who pressed Rematch, players needed] (bots do not vote)
@@ -2013,6 +2067,7 @@ function onSnapshot(m) {
     }
     else { S.b.tx = tb.x; S.b.ty = tb.y; S.b.vx = tb.vx; S.b.vy = tb.vy; S.b.ns = tb.ns; S.b.k = tb.k; S.b.g = tb.g; }
   }
+  if (m.w2) S.players.forEach((p, i) => { if (i !== mySlot) p.sw2 = m.w2[i] | 0; });
   if (m.ue && m.ue[0] !== G2.ueN) { if (G2.ueN !== undefined && m.ue[1] !== mySlot) { useFx(m.ue[1], m.ue[2], m.ue[3], m.ue[4]); skillPop(m.ue[2]); if (m.ue[2] === 'tele') { S.slo = TELE.slowT; S.sloHs = S.hs; } } G2.ueN = m.ue[0]; }
   if (m.hx && m.hx[0] !== G2.hx) { if (G2.hx !== undefined && m.hx[1] !== mySlot) { const a = m.hx; fxAt(S.seg && S.seg.hs === m.hs ? S.seg.t0 : 0, () => hitFx(a[2], a[3], a[4], a[5])); if (a[6]) skillPop(a[6]); } G2.hx = m.hx[0]; }   // hit ring + sound for other players' hits
   if (m.nf !== G2.nf) { if (G2.nf !== undefined && m.nf > G2.nf && m.sg === undefined) netFx(m.nk); G2.nf = m.nf; }   // (v7.9: with time-warp the net touch comes from my own copy of the flight)   // net touch effects from the host
@@ -2085,6 +2140,8 @@ function update(dt) {
     }
   } else if (S.ph === 'point') {
     S.timer -= dt; if (S.timer <= 0) resetPoint();
+  } else if (S.ph === 'fin') {   // v9.1: the match is won; the game keeps running a moment (winners cheer), then the end menu
+    S.timer -= dt; if (S.timer <= 0) { S.ph = 'over'; S.timer = 0; }
   } else if (S.ph === 'game') {   // v5.4: break between games of a best-of-3 match; the winner of the game serves first
     S.timer -= dt; if (S.timer <= 0) { S.sc = [0, 0]; for (const p of S.players) p.st = 100; resetPoint(); }
   }
@@ -2798,7 +2855,7 @@ function drawPlayer(p, col, dt) {
   if (!sw) an.low = null; else if (an.low === null || an.low === undefined) an.low = !!(S && S.b && S.b.y > y - 95 && !air);
   const low = sw && an.low;
   const serving = S && S.ph === 'serve' && S.sv === p.slot && S.b.held;
-  const cheer = S && (S.ph === 'point' || S.ph === 'game' || S.ph === 'over') && S.pw === p.team && !air;   // the team that WON the point celebrates
+  const cheer = S && (S.ph === 'point' || S.ph === 'game' || S.ph === 'fin' || S.ph === 'over') && S.pw === p.team && !air;   // the team that WON the point celebrates
   // ---- pose ----
   const run = spd > 0.08 && !air;
   if (SPR.ready) return drawSprite(p, { an, s, sw, low, serving, cheer, run, air, dt });
@@ -3265,6 +3322,15 @@ function drawArmFx(x, y, col, now, since) {
 function drawSkills() {
   const now = performance.now() / 1000, pulse = 0.5 + 0.5 * Math.sin(now * 9);
   for (const p of S.players) {
+    if (p.sw2 > 0) {   // v9.1 Second Wind: bigger racket circle + one pip per hit left
+      const c = contact(p), x = sx(c.x), y = zy(c.y), r = REACH * WIND.reach * VIEW_Z * 0.55;
+      ctx.save(); ctx.globalAlpha = 0.35 + 0.2 * pulse; ctx.strokeStyle = '#6fe08a'; ctx.lineWidth = 3; ctx.shadowColor = '#6fe08a'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#6fe08a';
+      for (let i = 0; i < p.sw2; i++) { ctx.beginPath(); ctx.arc(sx(p.x) + (i - (p.sw2 - 1) / 2) * 12, zy(p.y + 12), 4, 0, 7); ctx.fill(); }
+    }
+    if (p.thHit > 0) { p.thHit -= 1 / 60; ctx.save(); ctx.globalAlpha = Math.min(1, p.thHit * 2); ctx.textAlign = 'center'; ctx.font = '800 italic 18px ' + HUD; ctx.lineWidth = 4; ctx.strokeStyle = '#1d1c22';
+      const y = zy(p.y - 150) - (0.9 - p.thHit) * 30; ctx.strokeText('-' + THUNDER.retSt + ' STAMINA', sx(p.x), y); ctx.fillStyle = '#ffd84d'; ctx.fillText('-' + THUNDER.retSt + ' STAMINA', sx(p.x), y); ctx.restore(); }
     const k = S.sk[p.slot]; if (!k) continue;
     const sk = SKILLS[k.i], x = sx(p.x) + textW(tag(p)) / 2 + 16, y = zy(p.y - 218);
     if (k.arm) { if (armSeen[p.slot] === undefined) armSeen[p.slot] = now; drawArmFx(sx(p.x), zy(p.y), sk.col, now, now - armSeen[p.slot]); }
@@ -3329,7 +3395,7 @@ function hint() {
     if (S.sv === mySlot) return (lastTouch ? 'Clear long · Drop short serve' : 'J long · L short serve') + ' · hold back = deeper, forward = shorter';
     return tag(S.players[S.sv]) + ' is serving';
   }
-  if (S.ph === 'point' || S.ph === 'game') {
+  if (S.ph === 'point' || S.ph === 'game' || S.ph === 'fin') {
     const mt = myTeamNow();
     return mt < 0 ? S.msg : S.msg.replace(/(Left|Right) side/, (_, s) => (s === 'Left') === (mt === 0) ? 'Your team' : 'Opponent');
   }
@@ -3402,9 +3468,23 @@ function draw(dt) {
     ctx.lineWidth = 5; ctx.strokeStyle = '#1d1c22'; ctx.strokeText(popTxt, W / 2, NET_TOP - 70 - up);
     ctx.fillStyle = popCol || '#f5a04a'; ctx.fillText(popTxt, W / 2, NET_TOP - 70 - up); ctx.globalAlpha = 1;
   }
+  if (S && S.ph === 'fin' && mode !== 'none') {   // v9.1: big GAME banner while the last shot is watched
+    const a = Math.min(1, (performance.now() - finAt) / 250), mt = myTeamNow(), txt = mt < 0 ? 'GAME' : S.w === mt ? 'GAME · YOU WIN' : 'GAME · YOU LOSE';
+    ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.font = '800 italic 54px ' + HUD;
+    ctx.lineWidth = 7; ctx.strokeStyle = '#1d1c22'; ctx.strokeText(txt, W / 2, NET_TOP - 150);
+    ctx.fillStyle = mt < 0 || S.w === mt ? '#f5a04a' : '#e8e2ff'; ctx.fillText(txt, W / 2, NET_TOP - 150);
+    if (mode === 'practice') { ctx.font = '700 16px ' + HUD; ctx.lineWidth = 4; ctx.strokeText('Press any key or tap to skip', W / 2, NET_TOP - 118); ctx.fillStyle = '#ffffff'; ctx.fillText('Press any key or tap to skip', W / 2, NET_TOP - 118); }
+    ctx.globalAlpha = 1;
+  }
   drawSlowFx();
   drawHud(dt);
 }
+// v9.1: practice only, a NEW key press or tap (after 0.4 s, so a held game key does not skip by itself) ends the wait at once.
+// Online everyone waits the same 3 s, so nobody's screen is cut short.
+for (const ev of ['keydown', 'pointerdown']) addEventListener(ev, e => {
+  if (!S || S.ph !== 'fin' || mode !== 'practice' || paused || e.repeat || performance.now() - finAt < 400) return;
+  S.timer = 0;
+}, { capture: true });
 // Fixed steps: the game logic always moves in STEP-sized steps (several per frame on slow screens, sometimes none on very fast ones).
 // Drawing still happens once per screen frame.
 let last = performance.now(), acc = 0;
@@ -3815,6 +3895,7 @@ function tourPlay() {   // start the next match with a person in it
     const mid = S.mid || 0;
     S = newState(fm, roster.map(r => r === 'H' ? 'me' : r ? 'net' : 'bot')); S.mid = mid;
   }
+  S.tl = tourLv(nx[0]);   // v9.1 2C
   S.win = TOUR_WIN; S.cap = TOUR_CAP; S.tDone = false; S.bo = nx[0] === tour.rd.length - 1 ? TOUR_FINAL_BO : 1;
   newMatch(); if (mode === 'host') metaChanged();
   show(null); paused = false;
@@ -3884,19 +3965,8 @@ function startTour(sz) {
   S = newState(1, ['me', 'bot']); S.ph = 'over';   // nothing runs behind the bracket
   showTour();
 }
-function tourCardUI() {   // v8.8 menu card: Vs bots / Online, Singles / Doubles, size
-  selGroup('data-tk', tourOnl); selGroup('data-tf', tourFm); selGroup('data-ts', tourSz);
-  for (const b of document.querySelectorAll('[data-ts]')) b.textContent = b.dataset.ts + (tourFm > 1 ? ' teams' : ' players');
-  $('tJoinRow').style.display = tourOnl ? '' : 'none';
-  $('bTour').textContent = tourOnl ? 'Create tournament room' : 'Start';
-}
-for (const b of document.querySelectorAll('[data-ts]')) b.onclick = () => { tourSz = +b.dataset.ts; tourCardUI(); };
-for (const b of document.querySelectorAll('[data-tk]')) b.onclick = () => { tourOnl = +b.dataset.tk; tourCardUI(); };
-for (const b of document.querySelectorAll('[data-tf]')) b.onclick = () => { tourFm = +b.dataset.tf; tourCardUI(); };
-tourCardUI();
-$('bTour').onclick = () => { if (tourOnl) createRoom($('tourMenuSt'), () => troomNew(tourFm, tourSz)); else startTour(tourSz); };
-$('bJoinT').onclick = () => joinCode($('inCodeT').value, $('tourMenuSt'));
-$('inCodeT').addEventListener('keydown', e => { if (e.key === 'Enter') joinCode($('inCodeT').value, $('tourMenuSt')); });
+$('bTour').onclick = () => { tourOffer = 1; createRoom($('tourMenuSt'), () => troomNew(tourFm, tourSz)); };
+let tourOffer = 0;   // the last connection try came from the Tournament card's Create room
 $('bTourOn').onclick = () => {   // normal room -> tournament room: everyone keeps playing, seated in join order
   if (mode !== 'host' || S.ph !== 'lobby') return;
   const n = 1 + joinOrder.filter(id => gInfo.has(id)).length;
@@ -4351,10 +4421,11 @@ async function createRoom(el, then) {
   }
   netErr('neterr');
 }
-$('bCreate').onclick = () => createRoom($('menuSt'));
+$('bCreate').onclick = () => { tourOffer = 0; createRoom($('menuSt')); };
 $('bJoin').onclick = () => joinCode($('inCode').value);
 $('inCode').addEventListener('keydown', e => { if (e.key === 'Enter') joinCode($('inCode').value); });
 async function joinCode(v, el) {
+  tourOffer = 0;
   stEl = el || $('menuSt');
   const code = (v || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   if (code.length !== 4) { stEl.textContent = 'Room codes have 4 letters.'; stEl.classList.add('err'); return; }
@@ -4368,6 +4439,11 @@ function netErr(e) {
   stEl.classList.add('err');
   stEl.textContent = e === 'nohost' ? 'Room not found. Check the code, and make sure the host has the game open.'
     : 'Could not connect. Try another network (for example 4G instead of school Wi-Fi) and try again.';
+  if (tourOffer && stEl === $('tourMenuSt') && e !== 'nohost') {   // no network: the tournament can still be played against bots
+    const b = document.createElement('button'); b.className = 'sitb'; b.textContent = 'Play offline vs bots';
+    b.onclick = () => startTour(tourSz); stEl.append(' ', b);
+  }
+  tourOffer = 0;
 }
 function leaveOnline(reason) {
   if (mode === 'host' || mode === 'guest') {
@@ -4595,6 +4671,22 @@ S = newState(1, ['bot', 'bot']); newMatch();
 resize();
 requestAnimationFrame(loop);
 window.__clh = { get S() { return S; }, get slot() { return mySlot; }, get mode() { return mode; } }; // test hook
+}
+// v8.9 menu motion: logo shine layer, drifting feathers, slide-in each time the menu opens
+{
+  const menu = document.getElementById('menu'), logo = menu.querySelector('.hlogo'), hbar = menu.querySelector('.hbar');
+  hbar.style.position = 'relative';
+  const shine = document.createElement('div'); shine.className = 'mShine'; hbar.appendChild(shine);
+  const place = () => Object.assign(shine.style, { left: logo.offsetLeft + 'px', top: logo.offsetTop + 'px', width: logo.offsetWidth + 'px', height: logo.offsetHeight + 'px' });
+  addEventListener('resize', place); logo.complete ? place() : logo.addEventListener('load', place);
+  const SH = '<svg viewBox="0 0 26 15"><path d="M1 1.5 16 5.2v4.6L1 13.5z" fill="#f6f2e2" opacity=".92"/><path d="M5 2.6v9.8M9.5 3.8v7.4" stroke="#9c9384" stroke-width=".9"/><rect x="15.5" y="4.8" width="2.2" height="5.4" fill="#f5a04a"/><circle cx="20.5" cy="7.5" r="4.6" fill="#fff"/></svg>';
+  const fl = document.createElement('div'); fl.className = 'mFloat'; menu.insertBefore(fl, menu.firstChild);
+  for (let i = 0; i < 9; i++) { const f = document.createElement('div'); f.className = 'mFeather'; f.innerHTML = SH;
+    f.style.left = (5 + i * 11 + Math.random() * 5) + '%'; f.style.animationDuration = (16 + Math.random() * 12) + 's'; f.style.animationDelay = (-Math.random() * 25) + 's'; fl.appendChild(f); }
+  const enter = () => { menu.classList.remove('mEnter'); void menu.offsetWidth; menu.classList.add('mEnter'); place(); };
+  let was = menu.classList.contains('show');
+  new MutationObserver(() => { const now = menu.classList.contains('show'); if (now && !was) enter(); was = now; }).observe(menu, { attributes: true, attributeFilter: ['class'] });
+  if (was) enter();
 }
 </script>
 </body>
