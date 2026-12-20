@@ -606,7 +606,7 @@ const SHOT_PHYS = { s: { k: 1.33 } };   // v3.0: ground drop back to normal phys
 const JDROP_FAST = 1.1;   // v3.0: a jump drop flies 10% faster than a ground drop
 // v3.0: online, a jump smash flies longer by half the ping (max LAG_MAX s), because lag compensation pushes the shuttle ahead by about that much.
 const LAG_MAX = 0.15;
-const VERSION = '9.6';                       // shown small in the top-left corner of the game screen
+const VERSION = '9.7';                       // shown small in the top-left corner of the game screen
 const WIN = 11, CAP = 15;
 // v5.3 SKILLS. In skill mode every player gets one random skill when a match starts.
 // Press S (or the SKILL button) to get it ready; it fires on your next fitting shot. After it fires, it recharges for SKILL_CD points.
@@ -3344,7 +3344,8 @@ function drawSkills() {
     ctx.font = '700 15px ' + HUD;
     const tagW = textW(tag(p)) + 12, ty = zy(p.y - 212), tx = sx(p.x), prog = k.cd ? 1 - k.cd / skCd(k) : 1;
     ctx.save(); if (!k.cd) { ctx.shadowColor = sk.col; ctx.shadowBlur = (8 + 8 * pulse) * 0.9; }
-    ctx.strokeStyle = sk.col; ctx.globalAlpha = k.cd ? 0.315 : 0.9;   // v9.6 (Khoi): 10% less bright ctx.lineWidth = 2; roundRect(tx - tagW / 2, ty - 14, tagW, 19, 4); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = sk.col; ctx.globalAlpha = k.cd ? 0.315 : 0.9;   // v9.6 (Khoi): 10% less bright
+    ctx.lineWidth = 2; roundRect(tx - tagW / 2, ty - 14, tagW, 19, 4); ctx.stroke(); ctx.restore();
     if (k.cd) { ctx.fillStyle = sk.col; ctx.fillRect(tx - tagW / 2 + 2, ty + 3, Math.max(0, tagW * prog - 4), 2); }
   }
   const k = S.sk[mySlot]; if (!k || mode === 'none') return;
