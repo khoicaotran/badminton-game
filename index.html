@@ -609,7 +609,7 @@ const SHOT_PHYS = { s: { k: 1.33 } };   // v3.0: ground drop back to normal phys
 const JDROP_FAST = 1.1;   // v3.0: a jump drop flies 10% faster than a ground drop
 // v3.0: online, a jump smash flies longer by half the ping (max LAG_MAX s), because lag compensation pushes the shuttle ahead by about that much.
 const LAG_MAX = 0.15;
-const VERSION = '10.3';                       // shown small in the top-left corner of the game screen
+const VERSION = '10.4';                       // shown small in the top-left corner of the game screen
 const WIN = 11, CAP = 15;
 // v5.3 SKILLS. In skill mode every player gets one random skill when a match starts.
 // Press S (or the SKILL button) to get it ready; it fires on your next fitting shot. After it fires, it recharges for SKILL_CD points.
@@ -1645,7 +1645,7 @@ for (const b of document.querySelectorAll('#padR button')) {
 }
 
 // =====================================================================
-// 6. NETWORK: "room" inside Claude; on GitHub Pages the Cloudflare server (ws), PeerJS if the server can't be reached
+// 6. NETWORK: "room" inside Claude; on GitHub Pages PeerJS (direct, smoothest), the Cloudflare server (ws) when direct fails
 // =====================================================================
 const Net = {
   kind: null, role: null, code: '', myId: null, guests: new Map(), // id -> {m, lastSeen}
@@ -1654,16 +1654,11 @@ const Net = {
   send(m) { this.out = m; },
   close() { try { this._close && this._close(); } catch (_) {} this._close = null; this.make = null; this.kind = null; this.role = null; this.guests.clear(); }
 };
-let wsLobbyAt = 0;
 setInterval(() => {
   if (!Net._flush) return;
-  if (Net.kind === 'ws' && !Net.out) {   // v10.3: save server messages while nobody is playing yet
-    if (Net.role === 'h' && !Net.guests.size) return;
-    const ph = mode === 'guest' ? (G2.last ? G2.last.ph : 'lobby') : S && S.ph;
-    if (ph === 'lobby') { const n = performance.now(); if (n - wsLobbyAt < WS_LOBBY_MS) return; wsLobbyAt = n; }
-  }
+  const ex = !!Net.out;   // a message asked for on purpose (never skipped by the server link's saving rules)
   const m = Net.out || (Net.make && Net.make()); Net.out = null;
-  if (m) Net._flush(m);
+  if (m) Net._flush(m, ex);
 }, 1000 / SEND_HZ);
 
 async function getRoom() {
@@ -1692,21 +1687,31 @@ async function netHost(code) {
     Net._close = () => { un(); nr.leave(); };
     return true;
   }
-  try { return await wsOpen(code, true); } catch (e) { Net.close(); if (e === 'taken') throw e; }   // server down -> PeerJS
-  await loadPeer();
-  return new Promise((res, rej) => {
+  // v10.4: open the direct (PeerJS) room and the server room at the same time; guests come through either
+  const [pr, wr] = await Promise.allSettled([peerHostLink(code), wsOpen(code, true)]);
+  const links = [pr, wr].filter(r => r.status === 'fulfilled').map(r => r.value);
+  if (!links.length) { const taken = [pr, wr].some(r => r.reason === 'taken'); throw taken ? 'taken' : 'neterr'; }
+  if ([pr, wr].some(r => r.reason === 'taken')) { links.forEach(l => l.close()); throw 'taken'; }   // the code is in use somewhere: pick another
+  Net.kind = links[0].kind; Net.kinds = links.map(l => l.kind); Net.role = 'h'; Net.code = code; Net.myId = 'host';
+  Net._flush = (m, ex) => { for (const l of links) l.send(m, ex); };
+  Net._close = () => { for (const l of links) l.close(); };
+  return true;
+}
+function peerHostLink(code) {   // -> link {kind, send, close}; guests arrive through Net.onJoin/onGuestMsg/onLeave
+  return loadPeer().then(() => new Promise((res, rej) => {
     const peer = new Peer('caulonghem-' + code.toLowerCase(), { debug: 0 });
-    const conns = new Map();
-    peer.on('open', () => { Net.kind = 'peer'; Net.role = 'h'; Net.code = code; Net.myId = 'host'; res(true); });
-    peer.on('error', e => { if (!Net.kind) rej(e.type === 'unavailable-id' ? 'taken' : 'neterr'); });
+    const conns = new Map(); let ok = false;
+    const to = setTimeout(() => { if (!ok) { ok = true; try { peer.destroy(); } catch (_) {} rej('neterr'); } }, 10000);
+    peer.on('open', () => { if (ok) return; ok = true; clearTimeout(to); res({ kind: 'peer',
+      send: m => { for (const c of conns.values()) try { c.send(m); } catch (_) {} },
+      close: () => { try { peer.destroy(); } catch (_) {} } }); });
+    peer.on('error', e => { if (!ok) { ok = true; clearTimeout(to); try { peer.destroy(); } catch (_) {} rej(e.type === 'unavailable-id' ? 'taken' : 'neterr'); } });
     peer.on('connection', c => {
       c.on('open', () => { conns.set(c.peer, c); Net.guests.set(c.peer, {}); Net.onJoin && Net.onJoin(c.peer); });
       c.on('data', m => Net.onGuestMsg && Net.onGuestMsg(c.peer, m));
       c.on('close', () => { conns.delete(c.peer); if (Net.guests.delete(c.peer)) Net.onLeave && Net.onLeave(c.peer); });
     });
-    Net._flush = m => { for (const c of conns.values()) try { c.send(m); } catch (_) {} };
-    Net._close = () => peer.destroy();
-  });
+  }));
 }
 async function netJoin(code) {
   const room = await getRoom();
@@ -1729,51 +1734,70 @@ async function netJoin(code) {
       Net._close = () => { un(); nr.leave(); };
     });
   }
-  let wsE = null;
-  try { return await wsOpen(code, false); } catch (e) { Net.close(); wsE = e; }   // not on the server (or server down) -> try PeerJS
-  try { await loadPeer(); } catch (_) { throw wsE === 'nohost' ? 'nohost' : 'neterr'; }
+  // v10.4: direct first (smoothest); if that fails (blocked network, or the host is only on the server) use the server
+  let pe = null;
+  try { await peerJoin(code); return true; } catch (e) { Net.close(); pe = e; }
+  try { const l = await wsOpen(code, false); Net._flush = (m, ex) => l.send(m, ex); Net._close = () => l.close(); return true; }
+  catch (e) { Net.close(); throw e === 'nohost' || pe === 'nohost' ? 'nohost' : 'neterr'; }
+}
+async function peerJoin(code) {
+  await loadPeer();
   return new Promise((res, rej) => {
     const peer = new Peer({ debug: 0 });
-    let c = null;
-    peer.on('error', e => { if (!Net.kind) rej(e.type === 'peer-unavailable' ? 'nohost' : 'neterr'); });
+    let c = null, ok = false;
+    const fail = e => { if (ok) return; ok = true; clearTimeout(to); try { peer.destroy(); } catch (_) {} rej(e); };
+    const to = setTimeout(() => fail('neterr'), 8000);   // direct link could not be made in time (often a blocking network)
+    peer.on('error', e => fail(e.type === 'peer-unavailable' ? 'nohost' : 'neterr'));
     peer.on('open', id => {
       // reliable:false = drop lost packets instead of waiting for resends -> less stutter
       c = peer.connect('caulonghem-' + code.toLowerCase(), { reliable: false, serialization: 'json' });
-      c.on('open', () => { Net.kind = 'peer'; Net.role = 'g'; Net.code = code; Net.myId = id; res(true); });
+      c.on('open', () => { if (ok) return; ok = true; clearTimeout(to); Net.kind = 'peer'; Net.role = 'g'; Net.code = code; Net.myId = id; res(true); });
       c.on('data', m => Net.onState && Net.onState(m));
-      c.on('close', () => Net.onLeave && Net.onLeave('host'));
+      c.on('close', () => { if (Net._peer === peer) Net.onLeave && Net.onLeave('host'); });
     });
+    Net._peer = peer;
     Net._flush = m => { try { c && c.open && c.send(m); } catch (_) {} };
-    Net._close = () => peer.destroy();
+    Net._close = () => { if (Net._peer === peer) Net._peer = null; try { peer.destroy(); } catch (_) {} };
   });
 }
-// v10.2: one WebSocket to the room on the Cloudflare server. The host's browser still runs the game; the server forwards:
-// host -> everyone ({to:'*'}), guest -> host ({to:'host'}). It tells the host who joins/leaves and the guests when the host leaves.
+// v10.2: one WebSocket to the room on the Cloudflare server -> link {kind, send, close}. The host's browser still runs the game;
+// the server forwards host -> everyone ({to:'*'}), guest -> host ({to:'host'}), and tells who joins/leaves.
 function wsOpen(code, host) {
   return new Promise((res, rej) => {
     const id = (host ? 'h' : 'g') + Math.random().toString(36).slice(2, 10);
-    let ws, ok = false, bye = false, hostId = null, ping = 0;
+    const mine = new Set();   // host: guests that came through the server
+    let ws, ok = false, bye = false, hostId = null, ping = 0, lobbyAt = 0;
     try { ws = new WebSocket(WS_URL + '/room/' + code + '?id=' + id + (host ? '&host=1&rg=' + WS_REGION : '')); } catch (_) { rej('neterr'); return; }
-    const to = setTimeout(() => { if (!ok) { bye = true; try { ws.close(); } catch (_) {} rej('neterr'); } }, 8000);
+    const to = setTimeout(() => { if (!ok) { ok = true; bye = true; try { ws.close(); } catch (_) {} rej('neterr'); } }, 8000);
     const hostLeft = () => { if (hostId !== null) { hostId = null; Net.onLeave && Net.onLeave('host'); } };
+    const link = { kind: 'ws',
+      send(m, ex) {
+        if (ws.readyState !== 1) return;
+        if (!ex) {   // v10.3: save server messages while nobody is playing yet
+          if (host && !mine.size) return;
+          const ph = mode === 'guest' ? (G2.last ? G2.last.ph : 'lobby') : S && S.ph;
+          if (ph === 'lobby') { const n = performance.now(); if (n - lobbyAt < WS_LOBBY_MS) return; lobbyAt = n; }
+        }
+        ws.send(JSON.stringify({ to: host ? '*' : 'host', d: m }));
+      },
+      close() { bye = true; clearInterval(ping); try { ws.close(1000); } catch (_) {} if (Net._ws === ws) Net._ws = null; } };
     ws.onmessage = ev => {
       if (ev.data === 'pong') return;
       let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
       if (m.t === 'm') {
-        if (host) { Net.onGuestMsg && Net.onGuestMsg(m.f, m.d); return; }
+        if (host) { if (mine.has(m.f)) Net.onGuestMsg && Net.onGuestMsg(m.f, m.d); return; }
         if (hostId !== m.f) { hostId = m.f; Net.hostId = m.f; }   // only the host sends to guests (a new host after a hand-over too)
         Net.onState && Net.onState(m.d);
       } else if (m.t === 'hi') {
         ok = true; clearTimeout(to);
-        Net.kind = 'ws'; Net.role = host ? 'h' : 'g'; Net.code = code; Net.myId = m.you;
-        if (!host) { hostId = m.host; Net.hostId = m.host; }
+        if (!host) { Net.kind = 'ws'; Net.role = 'g'; Net.code = code; Net.myId = m.you; hostId = m.host; Net.hostId = m.host; }
         ping = setInterval(() => { try { ws.readyState === 1 && ws.send('ping'); } catch (_) {} }, 25000);   // keeps the link open; answered free by Cloudflare
-        res(true);
-        if (host) setTimeout(() => { for (const g of m.peers || []) if (!Net.guests.has(g)) { Net.guests.set(g, {}); Net.onJoin && Net.onJoin(g); } }, 0);   // guests already here (new host after a hand-over)
+        res(link);
+        if (host) setTimeout(() => { for (const g of m.peers || []) if (!Net.guests.has(g)) { mine.add(g); Net.guests.set(g, {}); Net.onJoin && Net.onJoin(g); } }, 0);   // guests already here (new host after a hand-over)
       } else if (m.t === 'join') {
-        if (host && !Net.guests.has(m.id)) { Net.guests.set(m.id, {}); Net.onJoin && Net.onJoin(m.id); }
+        if (host && !Net.guests.has(m.id)) { mine.add(m.id); Net.guests.set(m.id, {}); Net.onJoin && Net.onJoin(m.id); }
       } else if (m.t === 'leave') {
-        if (host) { if (Net.guests.delete(m.id)) Net.onLeave && Net.onLeave(m.id); }
+        if (host) { mine.delete(m.id); if (Net.guests.delete(m.id)) Net.onLeave && Net.onLeave(m.id); }
         else if (m.id === hostId) hostLeft();
       } else if (m.t === 'host') {
         if (!host && !m.id) hostLeft();
@@ -1787,12 +1811,12 @@ function wsOpen(code, host) {
       if (!ok) { ok = true; clearTimeout(to); rej('neterr'); return; }
       if (bye || Net._ws !== ws) return;
       Net.wsDown = true;
-      if (host) leaveOnline('Lost the connection to the game server.');
-      else hostLeft();
+      if (host) {   // the server link of the host dropped: its guests are gone; direct guests keep playing
+        for (const g of mine) if (Net.guests.delete(g)) Net.onLeave && Net.onLeave(g);
+        mine.clear();
+      } else hostLeft();
     };
     Net._ws = ws; Net.wsDown = false;
-    Net._flush = m => { if (ws.readyState === 1) ws.send(JSON.stringify({ to: host ? '*' : 'host', d: m })); };
-    Net._close = () => { bye = true; clearInterval(ping); try { ws.close(1000); } catch (_) {} if (Net._ws === ws) Net._ws = null; };
   });
 }
 let peerP = null;
