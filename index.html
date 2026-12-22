@@ -579,6 +579,9 @@ let COURT_L = 18, COURT_R = 942;             // court is 924px wide (was 840, +1
 // ~50 px of floor behind each back line. Players may run RUNOFF px past the screen edge in world units to chase an out shot
 // (a shot is only out when it lands, so hitting it keeps the rally going). The scenery is not zoomed.
 let VIEW_Z = 0.9; const RUNOFF = 45;   // VIEW_Z: 0.9 singles, 0.85 doubles (applyCourt)
+// v9.8 (Khoi 1A): smash pressure. ret = share of smashes a bot returns for the 1st / 2nd / 3rd+ smash in a row (Easy / Medium / Hard);
+// it is turned into an extra whiff chance (base = how often a bot returns a smash without it, measured ~0.93).
+const SMASH_P = { ret: [[0.6, 0.45, 0.15], [0.7, 0.55, 0.25], [0.8, 0.65, 0.35]], base: [0.915, 0.93, 0.83] };   // v10.0: Medium base re-calibrated (returns were ~7 points above target)
 const OUT_LEAVE = [0.6, 0.75, 0.85];   // v7.4: chance a bot lets a shot that is going out land (Easy/Medium/Hard); otherwise it plays it like a confused person
 let RUN = 300; const JUMP = 620, PGRAV = 1600;     // players (RUN x CK in doubles, see applyCourt)
 const G = 1150, DRAG = 1.1;                    // shuttle (gravity, air drag)
@@ -606,12 +609,12 @@ const SHOT_PHYS = { s: { k: 1.33 } };   // v3.0: ground drop back to normal phys
 const JDROP_FAST = 1.1;   // v3.0: a jump drop flies 10% faster than a ground drop
 // v3.0: online, a jump smash flies longer by half the ping (max LAG_MAX s), because lag compensation pushes the shuttle ahead by about that much.
 const LAG_MAX = 0.15;
-const VERSION = '9.7';                       // shown small in the top-left corner of the game screen
+const VERSION = '10.1';                       // shown small in the top-left corner of the game screen
 const WIN = 11, CAP = 15;
 // v5.3 SKILLS. In skill mode every player gets one random skill when a match starts.
 // Press S (or the SKILL button) to get it ready; it fires on your next fitting shot. After it fires, it recharges for SKILL_CD points.
 const SKILLS = [
-  { id: 'thunder', name: 'Thunder Smash', short: 'THUNDER', col: '#ffd84d', info: 'Your next smash flies 46% faster, with less error. Whoever returns it loses ' + 40 + ' stamina and returns it less accurately.' },
+  { id: 'thunder', name: 'Thunder Smash', short: 'THUNDER', col: '#ffd84d', info: 'Your next smash flies 46% faster, with less error. Whoever returns it loses ' + 55 + ' stamina and returns it less accurately.' },
   { id: 'fake', name: 'Fake Shot', short: 'FAKE SHOT', col: '#c39bff', info: 'Your next shot splits into 3 shuttles on the same path: 1 real, 2 fakes.' },
   // v6.1 (Khoi: 1A 2A 3A)
   { id: 'tele', name: 'Teleport', short: 'TELEPORT', col: '#4fc3ff', cd: 4, info: 'Press it while the shuttle is on your side: you blink right to the shuttle (in the air for a jump smash if it is high) and time slows down for a moment.' },
@@ -620,7 +623,7 @@ const SKILLS = [
 ];
 const skCd = k => SKILLS[k.i].cd || SKILL_CD;   // points to recharge for this player's skill
 const SKILL_CD = 3;                                  // points to recharge after a skill was used
-const THUNDER = { fast: 1.463, err: 0.7, botWhiff: 0.15, retSt: 40, retErr: 1.3 };   // v9.6 (Khoi): returning it costs 40 stamina (was 25)   // v9.2 (Khoi): speed x1.272 -> x1.463 (+15%). v9.1 (Khoi 4B): whoever returns it loses retSt stamina, return error x1.3   // speed x1.272 (v6.6, Khoi: 6% faster than x1.2), error spread x0.7, bots miss it 15% more often
+const THUNDER = { fast: 1.463, err: 0.7, botWhiff: 0.15, retSt: 55, retErr: 1.3 };   // v9.8 (Khoi): 55 (v9.6: 40)   // v9.6 (Khoi): returning it costs 40 stamina (was 25)   // v9.2 (Khoi): speed x1.272 -> x1.463 (+15%). v9.1 (Khoi 4B): whoever returns it loses retSt stamina, return error x1.3   // speed x1.272 (v6.6, Khoi: 6% faster than x1.2), error spread x0.7, bots miss it 15% more often
 // v5.5 Fake Shot (Khoi picked C): 3 shuttles fly the SAME path, stacked one above the other; the gap grows along the path
 // (k px per px flown, at most max px). The real one is randomly the top, middle or bottom one.
 // The 2 fakes fade out after the net: fully gone at 'fade' of the way from the net to where the real one lands.
@@ -672,7 +675,7 @@ const AIM = {
 // v2.7: sweet spot 5% bigger (sweet 18 -> 18.9 px with no timing error, sweetFx 0.25 -> 0.2625).
 // v2.8: sweet spot 10% bigger again (sweet 18.9 -> 20.8 px, sweetFx 0.2625 -> 0.289).
 // sweetFx: a rally hit with miss below this counts as a SWEET SPOT hit (ring burst + crisper sound). Bots use 60% of it.
-const ACC = { sweetFx: 0.289, base: 12, timing: 80, sweet: 20.8, deep: 1.6, tired: 1.5, c: 1, s: 1.3, js: 1.5, d: 0.8, serve: 0.9 };
+const ACC = { sweetFx: 0.289, base: 12, timing: 80, sweet: 20.8, deep: 1.6, tired: 6, c: 1, s: 1.3, js: 1.5, d: 0.8, serve: 0.9 };
 // Net: the shuttle is a small ball (radius R). Touching the top band of the net (the white cord) is a "net cord":
 // the shuttle slows down and either rolls over (rally goes on) or falls back on the hitter's side.
 // over = chance to roll over: base + top * (how close to the very top) + slow * (how slow the shuttle is).
@@ -814,7 +817,7 @@ function newMatch() {
 function resetPoint() {
   if (trOn() && TR.feed === 'm') S.sv = 1;   // training machine feeds every point
   S.ph = 'serve'; S.lh = -1; S.lhs = -1; S.rc = 0; S.pw = -1; S.pt++; S.timer = 0; S.msg = '';
-  S.fk = null; S.b.th = 0;
+  S.fk = null; S.b.th = 0; S.smc = 0; S.smT = -1;   // v9.8: smashes in a row (count, attacking team)
   for (const k of S.sk) if (k && k.cd > 0) k.cd--;   // skills recharge one step per point
   for (const p of S.players) { if (!trOn() || p.slot === S.sv) p.x = servePos(p.slot);   // v6.7 (Khoi): in training only the server moves back; everyone else stays where they are
     p.y = FLOOR; p.vy = 0; p.sw = 0; p.cd = 0; p.air = 0; p.ai.serveT = 0; p.ai.jumped = false; }
@@ -1153,6 +1156,7 @@ function doHit(slot, kind, bx, by, r1, r2, air, ad, q, sw, lx, sk) {   // sw: sw
   Object.assign(S.b, { x: bx, y: by, vx: v.vx, vy: v.vy, k: v.k, g: v.g, held: 0, ns: frac(r1 * 9301.7 + r2 * 49297.3), ev: null });
   delete S.b.tx; delete S.b.ty;   // forget the guest's old smoothing target (it was making guest serves fly off)
   S.b.th = th ? 1 : 0; S.b.ft = ft ? 1 : 0; S.fk = null;
+  if (S.b.k === SHOT_PHYS.s.k) { S.smc = S.smT === t ? (S.smc || 0) + 1 : 1; S.smT = t; } else if (S.smT === t) S.smc = 0;   // v9.8: the attacker's smash chain (the defender's returns keep it)
   S.lh = t; S.lhs = slot; S.hs++; S.ph = 'rally'; S.msg = ''; S.rc++;
   if (online()) segSet(S.hs, twT0 !== null ? twT0 : hostNow());   // v7.6 new flight (host clock)
   longPop(S.rc);
@@ -1373,14 +1377,15 @@ function press(p, k) {        // k: 'w' jump, 'j' clear, 'k' smash, 'd' drop
 function aimDepth(p) { return -(p.in.r - p.in.l) * dirOf(p.team); }
 function spread(p, kind, ad, miss, air) {
   const k = kind === 's' ? (air ? ACC.js : ACC.s) : kind === 'd' ? ACC.d : (kind === 'sh' || kind === 'ss') ? ACC.serve : ACC.c;
-  const tired = p.st >= STA.low ? 1 : 1 + ACC.tired * (STA.low - p.st) / STA.low;
-  return Math.round((ACC.base + ACC.timing * miss * miss) * k * (ad > 0 ? ACC.deep : 1) * tired);
+  // v9.8 (Khoi 3A): being tired only grows the TIMING part of the error (v9.9: up to x7 at 0 stamina, ~25% Out/Net with normal timing),
+  // and a sweet-spot hit (miss <= ACC.sweetFx) is never affected, so tired players miss more but a well-timed hit stays safe.
+  const tired = p.st >= STA.low || miss <= ACC.sweetFx ? 1 : 1 + ACC.tired * (STA.low - p.st) / STA.low;
+  return Math.round((ACC.base + ACC.timing * miss * miss * tired) * k * (ad > 0 ? ACC.deep : 1));
 }
 function isSweet(p, kind, air, ad, q) {   // undo spread() to get back the timing miss of this hit
   if (kind === 'sh' || kind === 'ss') return false;   // serves have no timing, so no sweet-spot effect
   const k = kind === 's' ? (air ? ACC.js : ACC.s) : kind === 'd' ? ACC.d : ACC.c;
-  const tired = !p || p.st >= STA.low ? 1 : 1 + ACC.tired * (STA.low - p.st) / STA.low;
-  const m2 = ((q + 0.5) / (k * (ad > 0 ? ACC.deep : 1) * tired) - ACC.base) / ACC.timing;
+  const m2 = ((q + 0.5) / (k * (ad > 0 ? ACC.deep : 1)) - ACC.base) / ACC.timing;   // v9.8: tiredness never touches a sweet hit, so no tired factor here
   return m2 <= ACC.sweetFx * ACC.sweetFx;
 }
 function sweetK(p, kind, air, b) {   // v5.1: sweet zone size for this shot (see SWEET_K); v9.1: x WIND.sweet during Second Wind
@@ -1473,6 +1478,11 @@ function smartShot(p, o) {   // C: pick the shot by where the opponent stands
 }
 // v5.3: when a Fake Shot is flying, a bot picks one shuttle to chase (once per shot). A fake pick moves it to that fake's landing spot
 // until the fakes vanish; then it reacts to the real one as usual.
+function smashPress(d) {   // v9.8: extra whiff chance for the bot facing the attacker's smash number S.smc in a row
+  if (S.b.k !== SHOT_PHYS.s.k || !(S.smc > 0)) return 0;
+  const c = Math.min(3, S.smc) - 1, tgt = lv(SMASH_P.ret.map(r => r[c]), d);
+  return Math.max(0, lv(SMASH_P.base, d) - tgt);
+}
 function fakeTx(p) {
   const ai = p.ai;
   if (!fakeOn() || S.lh === p.team) return null;
@@ -1522,7 +1532,7 @@ function bot(p, dt) {
       ai.t = bv('react', d); ai.hold = false;
       ai.tx = S.md === 2 ? dblHome(p) : startPos(p.slot, S.md);
       if (S.lh !== p.team) {
-        if (ai.hs !== S.hs) { ai.hs = S.hs; ai.whiff = Math.random() < bv('whiff', d) + (S.b.k === SHOT_PHYS.s.k ? bv('defW', d) : 0) + (S.b.th ? THUNDER.botWhiff : 0) + (S.b.ft ? FEATHER.botWhiff : 0); }   // decide once per incoming shot; v5.2 defW = extra miss chance vs a smash (weaker Hard defense)
+        if (ai.hs !== S.hs) { ai.hs = S.hs; ai.whiff = Math.random() < bv('whiff', d) + (S.b.k === SHOT_PHYS.s.k ? bv('defW', d) : 0) + (S.b.th ? THUNDER.botWhiff : 0) + (S.b.ft ? FEATHER.botWhiff : 0) + smashPress(d); }   // decide once per incoming shot; v9.8 smashPress = smashes in a row; v5.2 defW = extra miss chance vs a smash (weaker Hard defense)
         const px = predict(p.team);
         if (ai.outFor !== S.hs) {   // v7.4: is this shot going out behind my back line? decide once whether to leave it
           ai.outFor = S.hs; const q = { x: S.b.x, y: S.b.y, vx: S.b.vx, vy: S.b.vy, k: S.b.k, g: S.b.g };
@@ -2754,15 +2764,17 @@ function sprCopy(im, kind, pad, make) {
   const c = document.createElement('canvas'); c.width = im.width + pad * 2; c.height = im.height + pad * 2; c.pad = pad;
   make(c.getContext('2d'), c); return (m[kind] = c);
 }
-const MY_GLOW = { a: 0.75, blur: 9, shadow: 'rgba(0,0,0,0.8)', sx: 7, sy: 7, sBlur: 8 };   // v7.9 (Khoi): orange glow at 75% + drop shadow
+const MY_GLOW = { a: 1, blur: 13, shadow: 'rgba(0,0,0,0.8)', sx: 7, sy: 7, sBlur: 8 };   // v7.9 (Khoi): orange glow at 75% + drop shadow
 const sprGlow = im => sprCopy(im, 'g', 20, (g, c) => {
   const u = document.createElement('canvas'); u.width = c.width; u.height = c.height; const v = u.getContext('2d');
   v.shadowColor = `rgba(245,160,74,${MY_GLOW.a})`; v.shadowBlur = MY_GLOW.blur; v.drawImage(im, 20, 20); v.shadowBlur = 0; v.drawImage(im, 20, 20);
   g.shadowColor = MY_GLOW.shadow; g.shadowBlur = MY_GLOW.sBlur; g.shadowOffsetX = MY_GLOW.sx; g.shadowOffsetY = MY_GLOW.sy; g.drawImage(u, 0, 0);
 });
-const sprDark = im => sprCopy(im, 'd', 0, (g, c) => {
-  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(10,8,16,0.22)'; g.fillRect(0, 0, c.width, c.height);
+const sprDarkK = (im, kind, a) => sprCopy(im, kind, 0, (g, c) => {
+  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(10,8,16,' + a + ')'; g.fillRect(0, 0, c.width, c.height);
 });
+const sprDark = im => sprDarkK(im, 'd', 0.415);    // v9.9 (Khoi): opponents 25% darker than before (0.22 -> 1 - 0.78 * 0.75)
+const sprDarkM = im => sprDarkK(im, 'm', 0.25);    // v9.9 (Khoi): partner 25% darker
 function drawSprite(p, st) {
   const { an, sw, low, serving, cheer, run, air } = st, f = p.f;
   // Once the racket touched the shuttle, jump to the contact/follow-through frames (never show a backswing after the hit)
@@ -2803,8 +2815,13 @@ function drawSprite(p, st) {
     sy -= an.land * 0.4; sx += an.land * 0.25; }
   if (cheer) dy = -Math.max(0, Math.sin(an.t * 9)) * 10;
   ctx.fillStyle = '#0004'; ctx.beginPath(); ctx.ellipse(p.x, FLOOR + 3, 32 - (FLOOR - p.y) * 0.06, 7, 0, 0, 7); ctx.fill();
+  if (S && S.md === 2 && p.slot === mySlot) {   // v9.8 (Khoi 4C): soft warm light on the floor under my own player
+    const gr = ctx.createRadialGradient(p.x, FLOOR, 4, p.x, FLOOR, 90); gr.addColorStop(0, 'rgba(255,200,130,0.45)'); gr.addColorStop(1, 'rgba(255,200,130,0)');
+    ctx.save(); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(p.x, FLOOR, 95, 26, 0, 0, 7); ctx.fill(); ctx.restore();
+  }
   if (S && S.md === 2 && p.slot === mySlot) {   // v7.1 (Khoi picked A, only for me): orange ring under my own player in doubles
-    ctx.save(); ctx.globalAlpha = 0.95; ctx.strokeStyle = '#f5a04a'; ctx.lineWidth = 4;
+    ctx.save(); ctx.globalAlpha = 0.95; ctx.strokeStyle = '#f5a04a'; ctx.lineWidth = 5;   // v9.8: thicker (was 4)
+   
     ctx.beginPath(); ctx.ellipse(p.x, FLOOR + 3, 36, 9, 0, 0, 7); ctx.stroke();
     ctx.globalAlpha = 0.18; ctx.fillStyle = '#f5a04a'; ctx.fill(); ctx.restore();
   }
@@ -2813,7 +2830,7 @@ function drawSprite(p, st) {
     const me = S.players[mySlot];
     if (p.slot === mySlot) pic = sprGlow(im);                                    // D: orange glow around my own player
     else if (p.team !== me.team) pic = sprDark(im);                              // E: opponents a little darker
-    else { const tg = Math.abs(p.x - me.x) < 80 ? 0.5 : 0.75; an.ga = an.ga === undefined ? tg : an.ga + (tg - an.ga) * Math.min(1, (st.dt || 1 / 60) * 10); ga = an.ga; }   // E: partner always 75% (v7.9), 50% when standing close to me
+    else { pic = sprDarkM(im); const tg = Math.abs(p.x - me.x) < 80 ? 0.5 : 0.75; an.ga = an.ga === undefined ? tg : an.ga + (tg - an.ga) * Math.min(1, (st.dt || 1 / 60) * 10); ga = an.ga; }   // E: partner always 75% (v7.9), 50% when standing close to me
   }
   ctx.save(); ctx.globalAlpha = ga; ctx.translate(p.x, p.y + dy + oy); ctx.rotate(rot); ctx.scale(f * K * sx, K * sy);
   if (pic === im) ctx.drawImage(im, -ax * im.ow, -im.oh + 4, im.ow, im.oh);   // im is shrunk to screen size; draw it at source size
@@ -3233,9 +3250,10 @@ function drawHud(dt) {
   for (const p of S.players.slice().sort((a, b) => isMe(a) - isMe(b))) {   // v7.8 (Khoi): my own tag is drawn last, so it is always on top
     if (p.ctrl === 'feeder') continue;
     const t = tag(p), me = isMe(p), y = zy(p.y - 212), x = sx(p.x);
+    ctx.globalAlpha = me ? 1 : TAG_OTHER.a;   // v10.0 (Khoi): other tags 15% more see-through
     ctx.fillStyle = me ? '#1d1c22' : '#1d1c22c0'; const tw = textW(t) + 12; roundRect(x - tw / 2, y - 14, tw, 19, 4); ctx.fill();   // my tag: solid, so a tag behind it never shows through
     if (me) { ctx.strokeStyle = '#f5a04a99'; ctx.lineWidth = 1.5; ctx.stroke(); }
-    ctx.fillStyle = me ? '#f5a04a' : '#f6f2e2'; ctx.fillText(t, x, y);
+    ctx.fillStyle = me ? '#f5a04a' : '#f6f2e2'; ctx.fillText(t, x, y); ctx.globalAlpha = 1;
     if (me) { ctx.beginPath(); ctx.moveTo(x - 5, y + 6); ctx.lineTo(x + 5, y + 6); ctx.lineTo(x, y + 11); ctx.fill(); }
     let top = y - 14;
     if (S.ph === 'serve' && (p.slot === S.sv || p.slot === receiverOf())) {   // who serves and who receives this point
@@ -3324,6 +3342,14 @@ function drawArmFx(x, y, col, now, since) {
   }
   ctx.restore();
 }
+const TAG_OTHER = { pale: 0.3, a: 0.85 };   // v10.0 (Khoi): other players' tags: color 30% paler, 15% more see-through
+const palCache = new Map();
+function paleCol(hex, k) {   // mix a #rrggbb color k of the way toward its own gray (less saturated, same brightness)
+  const key = hex + k; let c = palCache.get(key); if (c) return c;
+  const n = parseInt(hex.slice(1, 7), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, l = 0.3 * r + 0.59 * g + 0.11 * b;
+  const m = v => Math.round(v + (l - v) * k);
+  c = 'rgb(' + m(r) + ',' + m(g) + ',' + m(b) + ')'; palCache.set(key, c); return c;
+}
 function drawSkills() {
   const now = performance.now() / 1000, pulse = 0.5 + 0.5 * Math.sin(now * 9);
   for (const p of S.players) {
@@ -3343,10 +3369,17 @@ function drawSkills() {
     // v9.5 (Khoi picked C): the name tag border takes the skill color: glows when ready, dim with a thin recharge bar while recharging
     ctx.font = '700 15px ' + HUD;
     const tagW = textW(tag(p)) + 12, ty = zy(p.y - 212), tx = sx(p.x), prog = k.cd ? 1 - k.cd / skCd(k) : 1;
-    ctx.save(); if (!k.cd) { ctx.shadowColor = sk.col; ctx.shadowBlur = (8 + 8 * pulse) * 0.9; }
-    ctx.strokeStyle = sk.col; ctx.globalAlpha = k.cd ? 0.315 : 0.9;   // v9.6 (Khoi): 10% less bright
+    const mine = p.slot === mySlot, col = mine ? sk.col : paleCol(sk.col, TAG_OTHER.pale), ga = mine ? 1 : TAG_OTHER.a;   // v10.0
+    ctx.save(); if (!k.cd && mine) { ctx.shadowColor = sk.col; ctx.shadowBlur = (8 + 8 * pulse) * 0.9; }   // v9.9 (Khoi): only MY tag glows; other tags = plain color border
+    ctx.strokeStyle = col; ctx.globalAlpha = (k.cd ? 0.315 : 0.9) * ga;   // v9.6 (Khoi): 10% less bright
     ctx.lineWidth = 2; roundRect(tx - tagW / 2, ty - 14, tagW, 19, 4); ctx.stroke(); ctx.restore();
-    if (k.cd) { ctx.fillStyle = sk.col; ctx.fillRect(tx - tagW / 2 + 2, ty + 3, Math.max(0, tagW * prog - 4), 2); }
+    if (k.cd) { ctx.save(); ctx.globalAlpha = ga; ctx.fillStyle = col; ctx.fillRect(tx - tagW / 2 + 2, ty + 3, Math.max(0, tagW * prog - 4), 2);
+      // v9.8 (Khoi): points left to recharge, in a small badge on the tag's right edge (every player)
+      const bx = tx + tagW / 2 + 1, by = ty - 14;
+      ctx.fillStyle = '#1d1c22'; ctx.beginPath(); ctx.arc(bx, by, 7.5, 0, 7); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = '800 11px ' + HUD; ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.fillText(k.cd, bx, by + 4); ctx.font = '700 15px ' + HUD; ctx.restore();
+    }
   }
   const k = S.sk[mySlot]; if (!k || mode === 'none') return;
   const sk = SKILLS[k.i], st = k.arm ? (sk.id === 'thunder' ? 'ARMED · SMASH TO FIRE' : sk.id === 'feather' ? 'ARMED · DROP TO FIRE' : 'ARMED · NEXT SHOT') : k.cd ? 'RECHARGING · ' + k.cd + (k.cd > 1 ? ' POINTS' : ' POINT') : 'READY · PRESS ' + (lastTouch ? 'SKILL' : 'S') + (sk.id === 'tele' ? ' WHEN THE SHUTTLE IS ON YOUR SIDE' : '');
