@@ -609,7 +609,7 @@ const SHOT_PHYS = { s: { k: 1.33 } };   // v3.0: ground drop back to normal phys
 const JDROP_FAST = 1.1;   // v3.0: a jump drop flies 10% faster than a ground drop
 // v3.0: online, a jump smash flies longer by half the ping (max LAG_MAX s), because lag compensation pushes the shuttle ahead by about that much.
 const LAG_MAX = 0.15;
-const VERSION = '10.2';                       // shown small in the top-left corner of the game screen
+const VERSION = '10.3';                       // shown small in the top-left corner of the game screen
 const WIN = 11, CAP = 15;
 // v5.3 SKILLS. In skill mode every player gets one random skill when a match starts.
 // Press S (or the SKILL button) to get it ready; it fires on your next fitting shot. After it fires, it recharges for SKILL_CD points.
@@ -684,6 +684,7 @@ const NETP = { R: 5, cord: 6, base: 0.1, top: 0.4, slow: 0.25, slowV: 900, hErr:
 // v10.2: game server on Cloudflare (code in server/ of the project). Rooms are made near Seattle (Khoi), 'wnam' = western North America.
 const WS_URL = 'wss://lacz-badminton.khoicaotran.workers.dev';
 const WS_REGION = 'wnam';
+const WS_LOBBY_MS = 500;   // v10.3: in the lobby send at most 2 messages a second (the server's free plan counts messages); host alone sends nothing
 const SEND_HZ = 30;                            // network sends per second
 const STEP = 1 / 120;                          // physics step: the game always moves in steps of 1/120 s, so 60 Hz and 120 Hz screens play the same
 const INTERP_MS = 90;                          // other players are drawn at least this many ms in the past, between two received positions (smooth movement)
@@ -1653,8 +1654,14 @@ const Net = {
   send(m) { this.out = m; },
   close() { try { this._close && this._close(); } catch (_) {} this._close = null; this.make = null; this.kind = null; this.role = null; this.guests.clear(); }
 };
+let wsLobbyAt = 0;
 setInterval(() => {
   if (!Net._flush) return;
+  if (Net.kind === 'ws' && !Net.out) {   // v10.3: save server messages while nobody is playing yet
+    if (Net.role === 'h' && !Net.guests.size) return;
+    const ph = mode === 'guest' ? (G2.last ? G2.last.ph : 'lobby') : S && S.ph;
+    if (ph === 'lobby') { const n = performance.now(); if (n - wsLobbyAt < WS_LOBBY_MS) return; wsLobbyAt = n; }
+  }
   const m = Net.out || (Net.make && Net.make()); Net.out = null;
   if (m) Net._flush(m);
 }, 1000 / SEND_HZ);
