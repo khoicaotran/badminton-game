@@ -609,7 +609,7 @@ const SHOT_PHYS = { s: { k: 1.33 } };   // v3.0: ground drop back to normal phys
 const JDROP_FAST = 1.1;   // v3.0: a jump drop flies 10% faster than a ground drop
 // v3.0: online, a jump smash flies longer by half the ping (max LAG_MAX s), because lag compensation pushes the shuttle ahead by about that much.
 const LAG_MAX = 0.15;
-const VERSION = '10.1';                       // shown small in the top-left corner of the game screen
+const VERSION = '10.2';                       // shown small in the top-left corner of the game screen
 const WIN = 11, CAP = 15;
 // v5.3 SKILLS. In skill mode every player gets one random skill when a match starts.
 // Press S (or the SKILL button) to get it ready; it fires on your next fitting shot. After it fires, it recharges for SKILL_CD points.
@@ -681,6 +681,9 @@ const ACC = { sweetFx: 0.289, base: 12, timing: 80, sweet: 20.8, deep: 1.6, tire
 // over = chance to roll over: base + top * (how close to the very top) + slow * (how slow the shuttle is).
 // hErr: drops, short serves and flat drives can fly too low when the shot error is big: clearance drops by up to q * hErr px.
 const NETP = { R: 5, cord: 6, base: 0.1, top: 0.4, slow: 0.25, slowV: 900, hErr: 0.38 };
+// v10.2: game server on Cloudflare (code in server/ of the project). Rooms are made near Seattle (Khoi), 'wnam' = western North America.
+const WS_URL = 'wss://lacz-badminton.khoicaotran.workers.dev';
+const WS_REGION = 'wnam';
 const SEND_HZ = 30;                            // network sends per second
 const STEP = 1 / 120;                          // physics step: the game always moves in steps of 1/120 s, so 60 Hz and 120 Hz screens play the same
 const INTERP_MS = 90;                          // other players are drawn at least this many ms in the past, between two received positions (smooth movement)
@@ -1641,7 +1644,7 @@ for (const b of document.querySelectorAll('#padR button')) {
 }
 
 // =====================================================================
-// 6. NETWORK: "room" inside Claude, PeerJS on GitHub Pages
+// 6. NETWORK: "room" inside Claude; on GitHub Pages the Cloudflare server (ws), PeerJS if the server can't be reached
 // =====================================================================
 const Net = {
   kind: null, role: null, code: '', myId: null, guests: new Map(), // id -> {m, lastSeen}
@@ -1682,6 +1685,7 @@ async function netHost(code) {
     Net._close = () => { un(); nr.leave(); };
     return true;
   }
+  try { return await wsOpen(code, true); } catch (e) { Net.close(); if (e === 'taken') throw e; }   // server down -> PeerJS
   await loadPeer();
   return new Promise((res, rej) => {
     const peer = new Peer('caulonghem-' + code.toLowerCase(), { debug: 0 });
@@ -1718,7 +1722,9 @@ async function netJoin(code) {
       Net._close = () => { un(); nr.leave(); };
     });
   }
-  await loadPeer();
+  let wsE = null;
+  try { return await wsOpen(code, false); } catch (e) { Net.close(); wsE = e; }   // not on the server (or server down) -> try PeerJS
+  try { await loadPeer(); } catch (_) { throw wsE === 'nohost' ? 'nohost' : 'neterr'; }
   return new Promise((res, rej) => {
     const peer = new Peer({ debug: 0 });
     let c = null;
@@ -1732,6 +1738,54 @@ async function netJoin(code) {
     });
     Net._flush = m => { try { c && c.open && c.send(m); } catch (_) {} };
     Net._close = () => peer.destroy();
+  });
+}
+// v10.2: one WebSocket to the room on the Cloudflare server. The host's browser still runs the game; the server forwards:
+// host -> everyone ({to:'*'}), guest -> host ({to:'host'}). It tells the host who joins/leaves and the guests when the host leaves.
+function wsOpen(code, host) {
+  return new Promise((res, rej) => {
+    const id = (host ? 'h' : 'g') + Math.random().toString(36).slice(2, 10);
+    let ws, ok = false, bye = false, hostId = null, ping = 0;
+    try { ws = new WebSocket(WS_URL + '/room/' + code + '?id=' + id + (host ? '&host=1&rg=' + WS_REGION : '')); } catch (_) { rej('neterr'); return; }
+    const to = setTimeout(() => { if (!ok) { bye = true; try { ws.close(); } catch (_) {} rej('neterr'); } }, 8000);
+    const hostLeft = () => { if (hostId !== null) { hostId = null; Net.onLeave && Net.onLeave('host'); } };
+    ws.onmessage = ev => {
+      if (ev.data === 'pong') return;
+      let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
+      if (m.t === 'm') {
+        if (host) { Net.onGuestMsg && Net.onGuestMsg(m.f, m.d); return; }
+        if (hostId !== m.f) { hostId = m.f; Net.hostId = m.f; }   // only the host sends to guests (a new host after a hand-over too)
+        Net.onState && Net.onState(m.d);
+      } else if (m.t === 'hi') {
+        ok = true; clearTimeout(to);
+        Net.kind = 'ws'; Net.role = host ? 'h' : 'g'; Net.code = code; Net.myId = m.you;
+        if (!host) { hostId = m.host; Net.hostId = m.host; }
+        ping = setInterval(() => { try { ws.readyState === 1 && ws.send('ping'); } catch (_) {} }, 25000);   // keeps the link open; answered free by Cloudflare
+        res(true);
+        if (host) setTimeout(() => { for (const g of m.peers || []) if (!Net.guests.has(g)) { Net.guests.set(g, {}); Net.onJoin && Net.onJoin(g); } }, 0);   // guests already here (new host after a hand-over)
+      } else if (m.t === 'join') {
+        if (host && !Net.guests.has(m.id)) { Net.guests.set(m.id, {}); Net.onJoin && Net.onJoin(m.id); }
+      } else if (m.t === 'leave') {
+        if (host) { if (Net.guests.delete(m.id)) Net.onLeave && Net.onLeave(m.id); }
+        else if (m.id === hostId) hostLeft();
+      } else if (m.t === 'host') {
+        if (!host && !m.id) hostLeft();
+      } else if (m.t === 'err') {
+        if (!ok) { ok = true; bye = true; clearTimeout(to); rej(m.e === 'host_taken' ? 'taken' : m.e === 'no_host' ? 'nohost' : 'neterr'); }
+      }
+    };
+    ws.onerror = () => { if (!ok) { ok = true; bye = true; clearTimeout(to); rej('neterr'); } };
+    ws.onclose = () => {
+      clearInterval(ping);
+      if (!ok) { ok = true; clearTimeout(to); rej('neterr'); return; }
+      if (bye || Net._ws !== ws) return;
+      Net.wsDown = true;
+      if (host) leaveOnline('Lost the connection to the game server.');
+      else hostLeft();
+    };
+    Net._ws = ws; Net.wsDown = false;
+    Net._flush = m => { if (ws.readyState === 1) ws.send(JSON.stringify({ to: host ? '*' : 'host', d: m })); };
+    Net._close = () => { bye = true; clearInterval(ping); try { ws.close(1000); } catch (_) {} if (Net._ws === ws) Net._ws = null; };
   });
 }
 let peerP = null;
@@ -4262,7 +4316,7 @@ function hostGone() {   // guest: the host left. true = a new host takes over (d
   $('roomSt').textContent = 'Waiting for the new host…';
   clearTimeout(handT);
   const t0 = performance.now();
-  if (kind === 'room') {   // still in the same room: wait for the new host's messages
+  if (kind === 'room' || (kind === 'ws' && !Net.wsDown)) {   // still in the same room: wait for the new host's messages
     Net.dead = Net.hostId; guestSetup(); G2.meta = null;
     handT = setTimeout(() => { if (mode === 'guest' && !G2.last) leaveOnline('The host left.'); }, 30000);
     return true;
