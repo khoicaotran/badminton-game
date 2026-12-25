@@ -107,6 +107,12 @@ input{background:#1a191e;border:1px solid var(--line);border-radius:10px;padding
 #emoBar{position:absolute;bottom:54px;right:10px;z-index:5;display:none;flex-direction:column;gap:6px}
 #emoBar.show{display:flex}
 #emoBar button{background:#1d1c22e6}
+#chatBox{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:25;display:none;gap:8px;align-items:center;width:min(460px,94vw);padding:8px;background:#1d1c22f2;border:1px solid var(--acc);border-radius:14px;box-shadow:0 6px 24px #000a}
+#chatBox.show{display:flex}
+#chatBox input{flex:1;min-width:0;height:40px;padding:0 12px;border:0;border-radius:9px;background:#302f36;color:var(--ink);font:600 17px/1 var(--disp);letter-spacing:.3px;text-transform:none;text-align:left;outline:none}
+#chatBox .cn{min-width:20px;text-align:right;color:var(--mute);font:600 14px/1 var(--disp)}
+#chatBox .btn{min-height:40px;padding:0 16px}
+.touch #chatBox{bottom:auto;top:8px}
 .stats{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:15px}
 .stats th{font:700 12px/1 var(--disp);letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);padding:4px 6px;text-align:center}
 .stats td{padding:5px 6px;border-top:1px solid var(--line);text-align:center}
@@ -115,6 +121,10 @@ input{background:#1a191e;border:1px solid var(--line);border-radius:10px;padding
 .mvp{color:var(--acc);font-weight:700}
 .st{min-height:24px;font-weight:600;color:#ffcf98}
 .err{color:#ff9a8e}
+#pzNote{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:6;display:none;box-sizing:border-box;width:max-content;max-width:88%;padding:14px 30px 16px;text-align:center;background:#141317f2;border-left:5px solid var(--acc);border-radius:10px;box-shadow:0 14px 40px #000a;pointer-events:none}
+#pzNote.show{display:block}#pzNote b{display:block;font:italic 800 clamp(24px,5vw,46px)/1 var(--disp);text-transform:uppercase;color:var(--ink)}
+#pzNote span{display:block;margin-top:8px;font-size:clamp(14px,1.7vw,18px);color:#d8d2c8;overflow-wrap:anywhere}#pzNote span:empty{display:none}#pzNote.cd b{font-size:clamp(54px,11vw,96px);color:var(--acc)}
+@media (max-aspect-ratio:1/1){#pzNote{top:16%}}
 #toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:20;background:#1d1c22ee;border:1px solid var(--line);border-left:3px solid var(--acc);padding:8px 14px;border-radius:8px;font-weight:600;display:none;max-width:90vw;text-align:center}
 @media (max-height:520px){
  .card{width:min(860px,100%);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
@@ -509,10 +519,14 @@ html.training #trainPanel{display:block}
 .ov.pnl{background:#0f0e12;z-index:13}
 .pnl .eslab{width:36%}
 #setPanel .eslab{background:#1d1c22}
-#bgBig{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none}
+#bgBig,#bgFx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none}
+/* the scene is wider than its window, so it can slide slowly left and right */
+#bgMove{position:absolute;inset:0 -22%}
+@media (prefers-reduced-motion:no-preference){#setPanel.show #bgMove{animation:bgDrift 20s ease-in-out infinite alternate;will-change:transform}}
+@keyframes bgDrift{from{transform:translateX(-11%)}to{transform:translateX(11%)}}
 .pnl .ehero{left:15.5%;top:50%;bottom:auto;height:74%;transform:translate(-50%,-50%)}
-.bgcap{position:absolute;left:calc(var(--u)*40 + var(--sl));bottom:calc(var(--u)*34);width:fit-content;max-width:21%;isolation:isolate;text-shadow:0 2px 12px #000}
-.bgcap::before{content:"";position:absolute;z-index:-1;inset:calc(var(--u)*-16) calc(var(--u)*-34);border-radius:calc(var(--u)*50);background:#0b0a0ecc;filter:blur(calc(var(--u)*22))}
+.bgcap{position:absolute;left:calc(var(--u)*40 + var(--sl));bottom:calc(var(--u)*34);width:fit-content;max-width:21%;isolation:isolate;text-shadow:0 1px 3px #000a,0 3px 14px #000a}
+.bgcap::before{content:"";position:absolute;z-index:-1;inset:calc(var(--u)*-16) calc(var(--u)*-34);border-radius:calc(var(--u)*50);background:#0b0a0e59;filter:blur(calc(var(--u)*24))}
 .bgcap b{display:block;font:italic 800 calc(var(--u)*48)/.95 var(--disp)}.bgcap span{display:block;margin-top:6px;font-size:max(12px,calc(var(--u)*15));font-weight:500}
 .pcon{position:absolute;inset:0 calc(var(--u)*56 + var(--sr)) 0 39%;display:flex;flex-direction:column;justify-content:safe center;gap:calc(var(--u)*28);overflow-y:auto;padding:calc(var(--u)*20) 4px}
 .phd{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -560,6 +574,7 @@ html.training #trainPanel{display:block}
  .pnl .eslab{width:100%;height:20%}.pnl .ehero{left:auto;right:4%;top:.5%;height:18%;transform:none}
  #helpPanel .eslab{height:15%;clip-path:polygon(0 0,100% 0,100% 80%,0 100%)}#helpPanel .ehero{height:14%}
  .bgcap{bottom:auto;top:calc(var(--u)*36);left:calc(var(--u)*32);max-width:none}
+ #bgMove{inset:-2% -7%}#setPanel.show #bgMove{animation-name:bgDriftUp}
  .pcon{inset:20% calc(var(--u)*32) 0;justify-content:flex-start;gap:calc(var(--u)*20)}#helpPanel .pcon{top:15%}
  .hands{flex-direction:column;align-items:center}.hands .k{width:calc(var(--u)*110)}.hands .cr .k{width:calc(var(--u)*170)}
  .ptwo{grid-template-columns:1fr;gap:calc(var(--u)*26)}.bgs{grid-template-columns:repeat(3,1fr)}.bgs canvas{height:calc(var(--u)*100)}
@@ -602,6 +617,7 @@ html.training #trainPanel{display:block}
 /* Controls: the player sways gently, around the middle of the picture */
 @media (prefers-reduced-motion:no-preference){#helpPanel.show .ehero{transform-origin:0 0;animation:pnSway 3.6s ease-in-out infinite alternate}}
 @keyframes emSigh{from{translate:0 0;rotate:0deg}to{translate:0 calc(var(--u)*7);rotate:.9deg}}
+@keyframes bgDriftUp{from{transform:translateX(-5%)}to{transform:translateX(5%)}}
 @keyframes pnSway{from{rotate:-2.5deg;translate:-7px 0}to{rotate:2.5deg;translate:7px 0}}
 @container (max-aspect-ratio:1/1){#helpPanel.show .ehero{transform-origin:50% 50%}}
 #bTut svg{width:1.25em;height:1em;fill:currentColor;vertical-align:-.12em;margin-right:.4em}
@@ -623,7 +639,7 @@ html.training #trainPanel{display:block}
     <button data-k="l" aria-label="Run left">◀</button>
     <button data-k="r" aria-label="Run right">▶</button>
   </div>
-  <div id="wrap"><canvas id="cv" width="960" height="540"></canvas><button id="menuBtn" aria-label="Menu">II</button><button id="muteBtn" aria-label="Sound on/off">&#128266;</button><button id="emoBtn" aria-label="Quick messages">&#128172;</button><div id="watchHud"><span class="live">&#9679; LIVE</span><button class="chip sel" id="bBracket">Bracket (B)</button></div><div id="nextUp"></div><div id="emoBar"></div>
+  <div id="wrap"><canvas id="cv" width="960" height="540"></canvas><div id="pzNote" role="status"><b></b><span></span></div><button id="menuBtn" aria-label="Menu">II</button><button id="muteBtn" aria-label="Sound on/off">&#128266;</button><button id="emoBtn" aria-label="Quick messages">&#128172;</button><div id="watchHud"><span class="live">&#9679; LIVE</span><button class="chip sel" id="bBracket">Bracket (B)</button></div><div id="nextUp"></div><div id="emoBar"></div>
   <div id="trainPanel"><div class="tpbar"><button id="tpStop"></button><button id="tpToggle" title="Training settings (T)">⚙ Training</button></div>
     <div class="tpb">
       <div class="tph"><h2>Training</h2><button id="trStop"></button><button id="tpX" aria-label="Close training settings">✕</button></div>
@@ -814,13 +830,13 @@ html.training #trainPanel{display:block}
           <p class="o"><kbd id="aimF">D</kbd>Toward the net: short</p><p><kbd id="aimB">A</kbd>Away from the net: deep, riskier</p></div></div>
         <div><h3>Skills <small>back after 3 points (Teleport, Mirror 4)</small></h3><div id="helpSk"></div></div>
       </div>
-      <div class="pmore"><span class="kb"><kbd>Esc</kbd>Pause</span><span class="kb"><kbd>1</kbd> to <kbd>4</kbd>Quick messages</span><span class="tc">Turn your phone sideways for a bigger court.</span></div>
+      <div class="pmore"><span class="kb"><kbd>Esc</kbd>Pause</span><span class="kb"><kbd>1</kbd> to <kbd>4</kbd>Quick messages</span><span class="kb"><kbd>5</kbd>Type a message (online)</span><span class="tc">Turn your phone sideways for a bigger court.</span></div>
     </div>
   </div>
 </div>
 <div class="ov em pnl" id="setPanel">
   <div class="emg">
-    <div class="eslab"><canvas id="bgBig" width="1280" height="720"></canvas></div><div class="bgcap"><b id="bgName"></b><span>Only your screen changes</span></div>
+    <div class="eslab"><div id="bgMove"><canvas id="bgBig" width="1280" height="720"></canvas><canvas id="bgFx" width="1280" height="720"></canvas></div></div><div class="bgcap"><b id="bgName"></b><span>Only your screen changes</span></div>
     <div class="pcon">
       <div class="phd"><h1>Settings</h1><button class="btn main" data-close="setPanel">Done</button></div>
       <div><h3>Background</h3><div class="bgs"><button data-bg="r"><canvas></canvas><b>Random</b></button><button data-bg="0"><canvas></canvas><b>Night Alley</b></button><button data-bg="1"><canvas></canvas><b>Arena</b></button><button data-bg="2"><canvas></canvas><b>City Rooftop</b></button><button data-bg="3"><canvas></canvas><b>Sunset Beach</b></button><button data-bg="4"><canvas></canvas><b>Autumn Park</b></button><button data-bg="5"><canvas></canvas><b>Old Gym</b></button></div></div>
@@ -831,6 +847,7 @@ html.training #trainPanel{display:block}
     </div>
   </div>
 </div>
+<div id="chatBox" role="group" aria-label="Chat"><input id="chatIn" maxlength="40" placeholder="Message to the room" aria-label="Message to the room" autocomplete="off" enterkeyhint="send"><span class="cn" id="chatN">40</span><button class="btn main" id="chatGo">Send</button></div>
 <div id="toast"></div>
 
 <script>
@@ -880,7 +897,7 @@ const JDROP_FAST = 1.2, JCLEAR_FAST = 1.08, JDROP = { g: 1700, botWhiff: [0.24, 
 // v3.0: online, a smash flies longer by half the ping (max LAG_MAX s), because lag compensation pushes the shuttle ahead by about that much.
 // v10.7 (Khoi): ground smashes get this too (before: only jump smashes), and every online smash is also 3% slower. Offline play is unchanged.
 const LAG_MAX = 0.15, NET_SMASH = 0.97;
-const VERSION = '13.6';                       // shown small in the top-left corner of the game screen
+const VERSION = '14.0';                       // shown small in the top-left corner of the game screen
 const WIN = 11, CAP = 15;
 // v5.3 SKILLS. In skill mode every player gets one random skill when a match starts.
 // Press S (or the SKILL button) to get it ready; it fires on your next fitting shot. After it fires, it recharges for SKILL_CD points.
@@ -2182,6 +2199,7 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   const em = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
   if (em !== undefined) { if (!e.repeat) sendEmote(em); return; }
+  if (e.code === 'Digit5' || e.code === 'Numpad5') { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && chatOpen()) e.preventDefault(); return; }   // v13.9: type a message
   const k = kd[e.code]; if (!k) return;
   if (e.code === 'Space' && e.target.tagName === 'BUTTON' && shown()) return;   // v11.0: Space presses the selected menu button
   e.preventDefault(); lastTouch = false; unlockAudio();
@@ -2443,23 +2461,49 @@ function bufSample(B, nw) {   // -> {x, y, e} or null
 }
 
 // ---------- QUICK MESSAGES (emotes) ----------
+function bubLines(b) {   // one line, or two lines of about the same length (split at a space, or in the middle of one very long word)
+  if (b.ls) return b.ls;
+  const c = [...b.t]; if (c.length <= 22) return b.ls = [b.t];
+  let k = -1; c.forEach((q, i) => { if (q === ' ' && (k < 0 || Math.abs(i - c.length / 2) < Math.abs(k - c.length / 2))) k = i; });
+  if (k < 8 || k > c.length - 8) k = Math.ceil(c.length / 2);
+  return b.ls = [c.slice(0, k).join('').trim(), c.slice(k).join('').trim()];
+}
 const bub = [];          // speech bubble per slot: { t: text, l: seconds left }
 let emoN = 0, emoCd = 0; // emoN: counts all quick messages (host); emoCd: my cooldown time
 const hostEmo = [];      // host: last quick message per slot [counter, index], sent to guests
-function showBub(slot, i) {
-  if (slot < 0 || EMOTES[i] === undefined) return;
-  bub[slot] = { t: EMOTES[i], l: 2.4, u: performance.now() + 2400 };
+const CHAT = { len: 40, show: 4, send: 3000, cd: 2000 };   // v13.9 text chat: letters, seconds on screen, ms the text stays in our network messages, ms between two texts
+const cleanChat = v => typeof v !== 'string' ? '' : [...v.slice(0, 200).normalize('NFC').replace(/[\p{Cc}\u2028-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, CHAT.len).join('');
+function showBub(slot, i, txt) {   // txt: a typed message (then i is -1)
+  const t = EMOTES[i] !== undefined ? EMOTES[i] : cleanChat(txt), d = EMOTES[i] !== undefined ? 2.4 : CHAT.show;
+  if (slot < 0 || !t) return;
+  bub[slot] = { t, d, l: d, u: performance.now() + d * 1000 };
+  if (shown() === 'over') toast(nameOf(slot) + ': ' + t);   // the end screen covers the bubbles
   if (typeof sfx === 'function') sfx('emo');
-  if (mode === 'host' || mode === 'guest') { renderRoom(); setTimeout(renderRoom, 2500); }
+  if (mode === 'host' || mode === 'guest') { renderRoom(); setTimeout(renderRoom, d * 1000 + 100); }
 }
-function sendEmote(i) {
+const emoMsg = (n, i, txt) => { const m = txt ? [n, -1, txt] : [n, i]; if (txt) setTimeout(() => { m.length = 2; }, CHAT.send); return m; };   // a text is only sent for a short time, not in every message for ever
+function sendEmote(i, txt) {
   const now = performance.now();
   if (now < emoCd || mySlot < 0 || !S || !S.players[mySlot] || mode === 'none') return;
-  emoCd = now + 1200;   // no spam: one message every 1.2 s
-  showBub(mySlot, i);
-  if (mode === 'host') hostEmo[mySlot] = [++emoN, i];
-  if (mode === 'guest') G2.em = [(G2.em ? G2.em[0] : 0) + 1, i];
+  emoCd = now + (txt ? CHAT.cd : 1200);   // no spam: one message every 1.2 s (typed: 2 s)
+  showBub(mySlot, i, txt);
+  if (mode === 'host') hostEmo[mySlot] = emoMsg(++emoN, i, txt);
+  if (mode === 'guest') G2.em = emoMsg((G2.em ? G2.em[0] : 0) + 1, i, txt);
   $('emoBar').classList.remove('show');
+}
+// v13.9 text chat (key 5 or the Type… button), online only. The match goes on while you type, your player stands still.
+const chatOn = () => $('chatBox').classList.contains('show');
+function chatOpen() {
+  if (mode !== 'host' && mode !== 'guest') return false;
+  if (mySlot < 0) { toast('Messages work once you play in a match'); return true; }
+  $('emoBar').classList.remove('show'); keys.l = keys.r = 0; queue.length = 0;
+  $('chatBox').classList.add('show'); chatCount(); $('chatIn').focus(); return true;
+}
+function chatClose(clear) { if (clear) $('chatIn').value = ''; if (!chatOn()) return; $('chatBox').classList.remove('show'); $('chatIn').blur(); }
+function chatCount() { $('chatN').textContent = Math.max(0, CHAT.len - $('chatIn').value.length); }
+function chatSend() {
+  const t = cleanChat($('chatIn').value); chatClose(true);
+  if (t) setTimeout(() => { if (mode === 'host' || mode === 'guest') sendEmote(-1, t); }, Math.max(0, emoCd - performance.now() + 5));   // too soon after the last one: it goes out as soon as it may
 }
 function botEmote(t, rc) {   // after a long rally a bot sometimes says something
   if (Math.random() > 0.45) return;
@@ -2547,8 +2591,8 @@ function hostSetup() {
       }
     }
     const rd = m.r | 0; if (rd !== gi.rd) { gi.rd = rd; metaChanged(); renderRoom(); }
-    if (m.em && m.em[0] !== gi.em) { const first = gi.em === undefined; gi.em = m.em[0]; if (!first && slot >= 0) { showBub(slot, m.em[1] | 0); hostEmo[slot] = [++emoN, m.em[1] | 0]; } }
-    gi.rm = m.rm;
+    if (m.em && m.em[0] !== gi.em) { const first = gi.em === undefined; gi.em = m.em[0]; if (!first && slot >= 0) { const tx = m.em[1] === -1 ? cleanChat(m.em[2]) : ''; showBub(slot, m.em[1] | 0, tx); hostEmo[slot] = emoMsg(++emoN, m.em[1] | 0, tx); } }
+    gi.rm = m.rm; gi.pa = m.pa | 0;   // v13.7: this guest's pause menu is open
     if (slot < 0 || S.ph === 'lobby') return;
     if ((m.ka | 0) > (gi.ka | 0)) { gi.ka = m.ka | 0; armSkill(slot, m.km === undefined ? -1 : m.km | 0); }   // v5.3: the guest pressed its skill key
     if (m.ue && m.ue[0] > (gi.ue | 0)) {   // v6.1: the guest used Teleport / Second Wind on its own player
@@ -2639,7 +2683,7 @@ function hostSnapshot() {
   const r = v => Math.round(v), now = performance.now();
   const m = {
     t: now, ph: S.ph, sv: S.sv, sc: S.sc, lh: S.lh, hs: S.hs, hx: S.hx, pt: S.pt, mid: S.mid, md: S.md, w: S.w, msg: S.msg, pw: S.pw,
-    rc: S.rc, se: S.se, eo: S.players.map((_, i) => hostEmo[i] || 0),
+    pz: S.pz || 0, rc: S.rc, se: S.se, eo: S.players.map((_, i) => hostEmo[i] || 0),
     pg: roster.map(id => (gInfo.get(id) || {}).ping || 0),
     b: [r(S.b.x), r(S.b.y), r(S.b.vx), r(S.b.vy), S.b.held, S.b.ns === undefined ? 0.5 : +S.b.ns.toFixed(5), +(S.b.k || DRAG).toFixed(3), S.b.g || G, S.b.th ? 1 : 0, S.b.ft ? 1 : 0, S.b.dp ? 1 : 0], nf: S.nf || 0, nk: S.nk || '',
     skm: S.skm, wn: S.win, bo: S.bo, gw: S.gw, sk: S.sk.map(k => k ? [k.i, k.cd, k.arm, k.m >= 0 ? k.m : -1] : 0), lu: S.lu || [], lk: S.tk ? S.tk.map(L => L && L.on ? [L.id, r2d(L.base), r2d(L.d[0]), r2d(L.d[1])] : 0) : 0,
@@ -2685,7 +2729,9 @@ function onSnapshot(m) {
     if (m.gc !== undefined) {
       // The host's game stalled (loading, slow frame): its game clock lost time against its real clock. Move our clocks by the same amount at once.
       // (Steps make the difference shake by about one frame, so only a loss over HOST_LOSS ms counts.)
-      const hd = m.t - m.gc, lost = G2.hd === undefined ? 0 : hd - G2.hd;
+      const hd = m.t - m.gc;
+      if (m.pz || S.pz) { G2.hd = hd; if (!m.pz) G2.goff = undefined; }   // v13.7: a pause is not a stall, my clock stands still too. After it: measure the gap again
+      const lost = G2.hd === undefined ? 0 : hd - G2.hd;
       if (lost > HOST_LOSS) {
         if (G2.goff !== undefined) G2.goff += lost;
         for (const p of S.players) if (p.buf && p.buf.off !== null) p.buf.off += lost;
@@ -2711,6 +2757,7 @@ function onSnapshot(m) {
   diff = meta.df;
   const wasLobby = S.ph === 'lobby';
   const predicting = G2.expectHs > m.hs && performance.now() - G2.expectAt < 600;
+  S.pz = m.pz || 0;
   S.sc = m.sc; S.sv = m.sv; S.mid = m.mid; S.w = m.w; S.msg = m.msg; S.md = m.md; S.pw = m.pw; S.se = m.se || S.se;
   S.skm = m.skm | 0; S.win = m.wn || WIN; S.bo = m.bo || 1; S.gw = m.gw || [0, 0];
   if (m.sk) {   // skills from the host; my own skill stays as I see it for a moment after I pressed it or fired it (the host may not know yet)
@@ -2738,7 +2785,7 @@ function onSnapshot(m) {
   });
   (m.eo || []).forEach((e, i) => {   // quick messages from other players
     const n = e ? e[0] : 0;
-    if (G2.eo[i] !== undefined && n !== G2.eo[i] && i !== mySlot && e) showBub(i, e[1]);
+    if (G2.eo[i] !== undefined && n !== G2.eo[i] && i !== mySlot && e) showBub(i, e[1], e[2]);
     G2.eo[i] = n;
   });
   if (m.sg !== undefined) {   // v7.6 time-warp: the host sends the current flight; I run the same flight on my own clock
@@ -2784,7 +2831,7 @@ function guestMsg() {
   const me = S.players[mySlot], now = performance.now();
   if (G2.h) G2.h.ha = Math.round(now - G2.hAt);   // v7.6: ms between my hit and this message
   const m = { e: G2.last ? G2.last.t : 0, eh: Math.round(now - G2.lastAt), gt: now, mid: S.mid, hc: G2.hc, h: G2.h,
-    w: [G2.ws, G2.want], r: G2.ready, em: G2.em || [0, 0], rm: G2.rm, ka: G2.ka, km: G2.km, ue: G2.ue,
+    w: [G2.ws, G2.want], r: G2.ready, em: G2.em || [0, 0], rm: G2.rm, pa: pzMenu && mySlot >= 0 ? 1 : 0, ka: G2.ka, km: G2.km, ue: G2.ue,
     p: me ? [Math.round(me.x), Math.round(me.y), +me.sw.toFixed(2), +me.run.toFixed(2), me.air, Math.round(me.st)] : null, s: me ? me.shot : 'c' };
   const L = me && linkOf(me); if (L) m.lk = [L.id, r2d(L.d[mySlot >> 1])];   // v13.3: what I spent of the shared stamina
   if (now - G2.nAt > 1000) { m.n = myName; m.c = myChar; m.k = myTok; G2.nAt = now; }   // name + character: once a second is enough
@@ -2855,7 +2902,7 @@ function update(dt) {
     S.timer -= dt; if (S.timer <= 0) { S.sc = [0, 0]; S.sv = serverFor(team(S.sv), S.sc, S.md); for (const p of S.players) p.st = Math.max(100, p.st); resetPoint(); }
   }
   if (mode === 'host') {
-    for (const [id, gi] of gInfo) if (gi.at && performance.now() - gi.at > 10000) { Net.guests.delete(id); Net.onLeave(id); }
+    hostAlive();
     if (S.ph === 'over' && !tour) { const [v, n] = rematchVotes(); if (n && v >= n) startRematch(); }   // everyone pressed Rematch
   }
   if (S.ph === 'over' && tour) tourOnOver();
@@ -3127,7 +3174,7 @@ const BGK = (() => {
     for (const [x, y, w] of [[90, 120, 260], [600, 90, 300], [300, 190, 200], [700, 205, 220], [-40, 240, 210]]) {
       c.globalAlpha = 0.55; c.fillStyle = '#5a2340'; rrect(c, x, y, w, 9, 5); c.fill(); c.globalAlpha = 0.35; c.fillStyle = '#ff9a6a'; rrect(c, x + 10, y + 7, w - 30, 3, 2); c.fill(); }
     c.globalAlpha = 1;
-    c.strokeStyle = '#2a1424'; c.lineWidth = 1.5; for (const [x, y] of [[640, 150], [662, 160], [690, 146]]) { c.beginPath(); c.moveTo(x - 6, y - 3); c.quadraticCurveTo(x - 3, y - 5, x, y); c.quadraticCurveTo(x + 3, y - 5, x + 6, y - 3); c.stroke(); }
+    c.strokeStyle = '#2a1424'; c.lineWidth = 1.5; for (const [x, y] of []) { c.beginPath(); c.moveTo(x - 6, y - 3); c.quadraticCurveTo(x - 3, y - 5, x, y); c.quadraticCurveTo(x + 3, y - 5, x + 6, y - 3); c.stroke(); }
     c.fillStyle = lin(c, 0, 300, 0, 366, [[0, '#5a2a46'], [1, '#2a1f3b']]); c.fillRect(0, 300, W, 66);
     for (let y = 304; y < 362; y += 5) { const w = 140 - (y - 304) * 0.8 + Math.sin(y) * 16; c.globalAlpha = 0.65; rect(c, 480 - w / 2 + Math.sin(y * 1.7) * 10, y, w, 2, '#ffc07a'); }
     c.globalAlpha = 0.25; for (let i = 0; i < 40; i++) rect(c, r() * W, 304 + r() * 58, 10 + r() * 30, 1, '#ff9a6a'); c.globalAlpha = 1;
@@ -3231,11 +3278,44 @@ const BGK = (() => {
   const LEAVES = (() => { const r = rng(5); return Array.from({ length: 18 }, (_, i) => ({ sp: 30 + r() * 30, ph: r() * 600, x0: r() * W, col: ['#e0a336', '#c98a2a', '#a8561f'][i % 3] })); })();
   const STREAKS = (() => { const r = rng(9); return Array.from({ length: 10 }, () => ({ y: 110 + r() * 260, x0: r() * W, L: 40 + r() * 70, a: 0.08 + r() * 0.1, sp: 220 + r() * 120 })); })();
   let t = 0;
-  function fx(c, dt) {
+  function signGlow(c, at) {   // Night Alley: PHỞ BÒ and 24H get brighter and softer
+    c.save(); c.globalCompositeOperation = 'lighter'; glow(c, 575, 201, 120, ORANGE, 0.1 + 0.1 * Math.sin(at * 1.6)); glow(c, 733, 228, 70, '#f6f2e2', 0.05 + 0.05 * Math.sin(at * 1.1 + 2)); c.restore();
+  }
+  // More life in a match. Everything stays soft and small so the white shuttle is always the brightest moving thing.
+  const TWINK = (() => { const r = rng(71); return Array.from({ length: 26 }, () => ({ x: 20 + r() * 920, y: 190 + r() * 150, ph: r() * 9, sp: 0.7 + r() * 0.9 })); })();
+  const WINS = (() => { const r = rng(72); return Array.from({ length: 16 }, () => ({ x: 616 + 8 * (r() * 5 | 0), y: 72 + 10 * (r() * 24 | 0), ph: r() * 9, sp: 0.25 + r() * 0.3 })); })();
+  const MOTES = (() => { const r = rng(73); return Array.from({ length: 22 }, () => ({ x: 90 + r() * 780, y: r() * 380, r: 0.7 + r(), sp: 3 + r() * 5, ph: r() * 9 })); })();
+  function amb(c, at) {
+    const k = BGK.cur;
+    c.save();
+    if (k === 0) {   // steam from the PHO shop
+      for (let i = 0; i < 5; i++) { const u = (at * 0.13 + i / 5) % 1; glow(c, 548 + Math.sin(at * 0.7 + i * 2) * 8 + u * 10, 296 - u * 72, 12 + u * 20, '#cfd3da', 0.13 * Math.sin(u * Math.PI)); }
+    } else if (k === 1) {   // phone lights in the crowd
+      c.fillStyle = '#ffd9a0'; for (const p of TWINK) { const a = Math.sin(at * p.sp + p.ph); if (a > 0.55) { c.globalAlpha = (a - 0.55) * 1.3; c.fillRect(p.x, p.y, 2.2, 2.2); } }
+    } else if (k === 2) {   // tower windows go on and off
+      for (const w of WINS) { const a = Math.sin(at * w.sp + w.ph); c.globalAlpha = 0.75 * Math.min(1, Math.abs(a) * 3); c.fillStyle = a > 0 ? '#e0ac66' : '#0d0f1f'; c.fillRect(w.x, w.y, 4, 4); }
+    } else if (k === 3) {   // sun path on the water, a wave on the sand, three gulls
+      c.save(); c.beginPath(); c.rect(376, 302, 208, 60); c.clip();
+      c.fillStyle = lin(c, 0, 300, 0, 366, [[0, '#5a2a46'], [1, '#2a1f3b']]); c.fillRect(376, 302, 208, 60);
+      for (let y = 304; y < 362; y += 5) { const w = 140 - (y - 304) * 0.8 + Math.sin(y + at * 1.1) * 16; c.globalAlpha = 0.65; rect(c, 480 - w / 2 + Math.sin(y * 1.7 + at * 0.8) * 10, y, w, 2, '#ffc07a'); }
+      c.globalAlpha = 1; c.fillStyle = 'rgba(24,10,28,0.4)'; c.fillRect(376, 302, 208, 60); glow(c, 480, 380, 300, '#ffc07a', 0.1); c.fillStyle = `rgba(0,0,0,${BG[3].dim})`; c.fillRect(376, 302, 208, 60); c.restore();
+      const u = 0.5 + 0.5 * Math.sin(at * 0.8), g = c.createLinearGradient(210, 0, 750, 0); g.addColorStop(0, '#f1d3b500'); g.addColorStop(0.2, '#f1d3b5'); g.addColorStop(0.8, '#f1d3b5'); g.addColorStop(1, '#f1d3b500');
+      c.strokeStyle = g; c.lineWidth = 2; c.globalAlpha = 0.34 * (1 - u * 0.6); c.beginPath(); for (let x = 210; x <= 750; x += 15) { const y = 376 + u * 9 + Math.sin(x * 0.05 + at * 0.5) * 2; x > 210 ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+      c.strokeStyle = '#1c0d18'; c.lineWidth = 1.6; c.globalAlpha = 0.75; for (const [dx, y, p] of [[0, 150, 0], [26, 160, 1], [50, 146, 2.2]]) { const x = (at * 14 + dx + 560) % (W + 120) - 60, f = 3 + Math.sin(at * 5 + p) * 3, yy = y + Math.sin(at * 0.5 + p) * 4; c.beginPath(); c.moveTo(x - 7, yy - f); c.quadraticCurveTo(x - 3, yy - f * 0.8 - 1, x, yy); c.quadraticCurveTo(x + 3, yy - f * 0.8 - 1, x + 7, yy - f); c.stroke(); }
+    } else if (k === 4) {   // park lamps breathe
+      c.globalCompositeOperation = 'lighter'; [160, 470, 800].forEach((x, i) => glow(c, x, 296, 60, '#ffd08a', 0.11 + 0.09 * Math.sin(at * 1.2 + i * 2)));
+    } else if (k === 5) {   // dust in the light
+      c.fillStyle = '#f2fff8'; for (const d of MOTES) { c.globalAlpha = 0.12 + 0.12 * Math.sin(at * 0.9 + d.ph); c.beginPath(); c.arc(d.x + Math.sin(at * 0.35 + d.ph) * 16, 380 - ((380 - d.y + at * d.sp) % 380), d.r, 0, 7); c.fill(); }
+    }
+    c.restore();
+  }
+  function fx(c, dt, pv) {   // pv = the Settings preview, which has its own moving parts
     t += dt;
     const k = BGK.cur;
+    if (!pv) amb(c, t);
     if (k === 0) {   // Night Alley: the KARAOKE sign flickers now and then
       if (Math.sin(t * 23) * Math.sin(t * 1.3) > 0.8) { c.globalAlpha = 0.7; rrect(c, 237, 121, 32, 120, 5); c.fillStyle = '#100f13'; c.fill(); c.globalAlpha = 1; }
+      signGlow(c, t);
     } else if (k === 1) {   // Arena: the LED board scrolls
       const s = scale * dpr, py = Math.floor(352 * s);   // v11.2: drawn once, one 320 px period wider than the screen, then it only slides
       const led = cachePic('led', s + '|' + fontN, (W + 320) * s, 41 * s, () => { ctx.setTransform(s, 0, 0, s, 0, -py); ledBoard(ctx, 0, W + 320); rect(ctx, 0, 352, W + 320, 40, `rgba(0,0,0,${BG[1].dim || 0})`); });
@@ -3252,9 +3332,28 @@ const BGK = (() => {
         c.save(); c.translate(x, y); c.rotate(tt * 0.05); c.scale(1, Math.cos(tt * 0.06)); c.fillStyle = l.col; c.globalAlpha = 0.85; c.beginPath(); c.ellipse(0, 0, 5, 2.6, 0, 0, 7); c.fill(); c.restore(); }
       c.globalAlpha = 1;
     } else if (k === 5) {   // Old Gym: the 3rd tube light flickers
-      if (Math.sin(t * 31) * Math.sin(t * 7) > 0.3) { const x = TUBES[2];
+      if (t % 9 < 0.7 && Math.sin(t * 31) * Math.sin(t * 7) > 0.3) { const x = TUBES[2];
         c.globalAlpha = 0.14; poly(c, [[x - 60, 30], [x + 60, 30], [x + 170, 400], [x - 170, 400]], '#000'); c.globalAlpha = 1; rect(c, x - 60, 28, 120, 4, '#6b706c'); }
     }
+  }
+  // Settings preview: gentle moving parts over the still picture. at = seconds, s = canvas pixels per game unit
+  const DUST = (() => { const r = rng(12); return Array.from({ length: 34 }, () => ({ x: 180 + r() * 600, y: r() * 380, r: 0.8 + r() * 1.3, sp: 3 + r() * 5, ph: r() * 9, a: 0.2 + r() * 0.3 })); })();
+  let ledC = null, ledK = '';
+  function prev(c, at, s) {
+    const k = BGK.cur, t0 = t;
+    if (k === 0) signGlow(c, at);
+    else if (k === 1) {   // LED board slides
+      if (ledK !== s + '|' + fontN) { ledK = s + '|' + fontN; ledC = ledC || document.createElement('canvas'); ledC.width = Math.ceil((W + 320) * s); ledC.height = Math.ceil(40 * s); const l = ledC.getContext('2d'); l.setTransform(s, 0, 0, s, 0, -352 * s); ledBoard(l, 0, W + 320); }
+      c.drawImage(ledC, -(at * 24) % 320, 352, ledC.width / s, ledC.height / s);
+    } else if (k === 3) {   // sun path on the water
+      c.save(); c.beginPath(); c.rect(376, 302, 208, 60); c.clip();
+      c.fillStyle = lin(c, 0, 300, 0, 366, [[0, '#5a2a46'], [1, '#2a1f3b']]); c.fillRect(376, 302, 208, 60);
+      for (let y = 304; y < 362; y += 5) { const w = 140 - (y - 304) * 0.8 + Math.sin(y + at * 1.1) * 16; c.globalAlpha = 0.65; rect(c, 480 - w / 2 + Math.sin(y * 1.7 + at * 0.8) * 10, y, w, 2, '#ffc07a'); }
+      c.globalAlpha = 1; c.fillStyle = 'rgba(24,10,28,0.4)'; c.fillRect(376, 302, 208, 60); glow(c, 480, 380, 300, '#ffc07a', 0.1); c.restore();
+    } else if (k === 5) {   // dust in the light (calmer than the flickering tube of a match)
+      for (const d of DUST) { c.globalAlpha = d.a * (0.6 + 0.4 * Math.sin(at * 0.9 + d.ph)); c.fillStyle = '#f2fff8'; c.beginPath(); c.arc(d.x + Math.sin(at * 0.35 + d.ph) * 16, 380 - ((380 - d.y + at * d.sp) % 380), d.r, 0, 7); c.fill(); }
+      c.globalAlpha = 1;
+    } else { t = at; try { fx(c, 0, true); } finally { t = t0; } }   // rooftop flag and wind, falling leaves
   }
   const BG = [
     { name: 'Night Alley', draw: alley, net: {}, dim: 0.2 },
@@ -3264,7 +3363,7 @@ const BGK = (() => {
     { name: 'Autumn Park', draw: park, net: {}, dim: 0.35 },
     { name: 'Old Gym', draw: gym, net: {}, dim: 0.35 },
   ];
-  return { BG, cur: 0, fx, draw: c => BG[BGK.cur].draw(c), net: () => BG[BGK.cur].net };
+  return { BG, cur: 0, fx, prev, draw: c => BG[BGK.cur].draw(c), net: () => BG[BGK.cur].net };
 })();
 // Background setting: 'r' = random scene every match, or a scene number. Saved on this device only.
 let bgPick = 'r', bgMid = null;
@@ -4071,11 +4170,12 @@ function drawHud(dt) {
     }
     const b = bub[p.slot];   // quick message bubble above the name
     if (b && b.l > 0) {
-      b.l -= dt; const a = Math.min(1, b.l * 4, (2.4 - b.l) * 8), by = top - 8 - (1 - Math.min(1, (2.4 - b.l) * 6)) * 8;
-      ctx.globalAlpha = a; ctx.font = '700 18px ' + HUD; const bw = ctx.measureText(b.t).width + 18;
-      ctx.fillStyle = '#f6f2e2'; roundRect(x - bw / 2, by - 24, bw, 26, 9); ctx.fill();
+      b.l -= dt; const a = Math.min(1, b.l * 4, (b.d - b.l) * 8), by = top - 8 - (1 - Math.min(1, (b.d - b.l) * 6)) * 8;
+      ctx.globalAlpha = Math.max(0, a); ctx.font = '700 18px ' + HUD; const ls = bubLines(b), bw = Math.max(...ls.map(q => ctx.measureText(q).width)) + 18, bh = 6 + 20 * ls.length;
+      const bx = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, x));
+      ctx.fillStyle = '#f6f2e2'; roundRect(bx - bw / 2, by + 2 - bh, bw, bh, 9); ctx.fill();
       ctx.beginPath(); ctx.moveTo(x - 6, by + 1); ctx.lineTo(x + 6, by + 1); ctx.lineTo(x, by + 8); ctx.fill();
-      ctx.fillStyle = '#1d1c22'; ctx.fillText(b.t, x, by - 5); ctx.globalAlpha = 1; ctx.font = '700 15px ' + HUD;
+      ctx.fillStyle = '#1d1c22'; ls.forEach((q, i) => ctx.fillText(q, bx, by - 5 - 20 * (ls.length - 1 - i))); ctx.globalAlpha = 1; ctx.font = '700 15px ' + HUD;
     }
   }
   if (S.skm) drawSkills();
@@ -4383,9 +4483,82 @@ function wakeTick(now) {
   navigator.wakeLock.request('screen').then(l => { WAKE.busy = false; WAKE.l = l; l.addEventListener('release', () => { if (WAKE.l === l) WAKE.l = null; }); },
     () => { WAKE.busy = false; WAKE.at = performance.now() + 15000; });   // refused (low battery, not allowed here): try again later
 }
+// =====================================================================
+// v13.7 PAUSE (Khoi). Practice: the pause menu stops the game. Online: when a player (not somebody who watches) opens the pause menu,
+// the host stops the match for everyone and the others see who they wait for. The host decides (pzTick) and sends S.pz with every snapshot:
+//   S.pz = [slot, seconds left (-1 = no limit), countdown second, pauses left per slot] or 0 = running.
+// Nobody can hold the others forever: one pause lasts PZ.max s, PZ.times pauses per player and match. It ends when that player closes the
+// menu, leaves or loses the connection. Then 3-2-1. No limits while no other person plays in the match.
+// The host stops its game clock (gclk) and every guest stops its own copy, so the shuttle sync (TW) goes on exactly where it was.
+// =====================================================================
+const PZ = { max: 60, times: 3, cd: 3, by: -1, t: 0, c: 0, S: null, mid: -1, used: new Map(), spent: new Set(), at: 0, last: 0 };
+let pzMenu = false;   // my pause menu is open (also while I look at the room from it)
+const pzPlay = () => !!S && ['serve', 'rally', 'point', 'game'].includes(S.ph);
+const pzAlone = () => roster.filter(r => r && (r === 'H' || gInfo.has(r))).length < 2;
+const pzWants = id => id === 'H' ? pzMenu : !!(id && gInfo.has(id) && gInfo.get(id).pa);
+const pzCan = id => pzWants(id) && !PZ.spent.has(id) && (pzAlone() || (PZ.used.get(id) | 0) < PZ.times);
+function pzTick() {   // host, every frame. true = the match stands still
+  const now = performance.now(), dt = Math.max(0, now - PZ.last) / 1000; PZ.last = now;   // real time: a slow or hidden tab must not make a pause longer
+  if (PZ.S !== S || PZ.mid !== S.mid) { PZ.S = S; PZ.mid = S.mid; PZ.by = -1; PZ.c = 0; PZ.used.clear(); PZ.spent.clear(); }
+  if (!pzPlay()) { PZ.by = -1; PZ.c = 0; S.pz = 0; return false; }
+  for (const id of [...PZ.spent]) if (!pzWants(id)) PZ.spent.delete(id);
+  const solo = pzAlone(), was = PZ.by >= 0 || PZ.c > 0;
+  if (PZ.by >= 0) {
+    if (!solo && (PZ.t -= dt) <= 0) PZ.spent.add(roster[PZ.by]);   // time is up: close the menu before the next pause
+    if (!pzWants(roster[PZ.by]) || PZ.spent.has(roster[PZ.by])) { PZ.by = -1; PZ.c = solo ? 0 : PZ.cd; }
+  } else if (PZ.c > 0) PZ.c -= dt;
+  if (PZ.by < 0) {
+    const i = roster.findIndex(pzCan);
+    if (i >= 0) { PZ.by = i; PZ.t = PZ.max; PZ.c = 0; if (!solo) PZ.used.set(roster[i], (PZ.used.get(roster[i]) | 0) + 1); }
+  }
+  const on = PZ.by >= 0 || PZ.c > 0;
+  if (on && !was) PZ.at = now;
+  if (!on && was) for (const h of S.hist) h.t += now - PZ.at;   // the shuttle's last half second, used to check late hits: the pause does not count
+  S.pz = on ? [PZ.by, solo ? -1 : Math.ceil(PZ.t), Math.max(0, Math.ceil(PZ.c)), roster.map(r => PZ.times - (PZ.used.get(r) | 0))] : 0;
+  if (on) hostAlive();   // a player who lost the connection during the pause
+  return on;
+}
+function hostAlive() { for (const [id, gi] of gInfo) if (gi.at && performance.now() - gi.at > 10000) { Net.guests.delete(id); Net.onLeave(id); } }
+function heldNow() {
+  if (!S || mode === 'none') return false;
+  if (mode === 'practice') return shown() === 'pause';
+  return mode === 'host' ? pzTick() : !!S.pz && pzPlay();
+}
+let held = false, heldPic = '', pzKey = '';
+function pzUi() {   // the notice on the court + the line in my pause menu
+  if (pzMenu && !pzPlay()) pzMenu = false;   // the match is over: an old menu must not pause the next one
+  const z = online() && S && S.pz || 0, o = shown(), key = JSON.stringify([z, o, mySlot, mode]);
+  if (key === pzKey) return; pzKey = key;
+  const el = $('pzNote'), on = !!z && !o;
+  el.classList.toggle('show', on); el.classList.toggle('cd', on && z[0] < 0);
+  if (on) {
+    el.children[0].textContent = z[0] < 0 ? z[2] : 'Match paused';
+    el.children[1].textContent = z[0] < 0 ? '' : 'Waiting for ' + nameOf(z[0]) + (z[1] >= 0 ? ' · ' + z[1] + ' s' : '');
+  }
+  if (o === 'pause') pauseText();
+}
+function pauseText() {
+  const z = S.pz, mine = z && z[0] === mySlot, t = !online() ? (tourLabel() ? tourLabel() + ' · ' : '') + (trOn() ? 'Training' : 'First to ' + (S.win || WIN))
+    : mySlot < 0 ? 'You are watching. The match keeps running.'
+    : mine && z[1] < 0 ? 'The match is paused.'
+    : mine ? 'The match is paused for everyone. It goes on in ' + z[1] + ' s, or when you press Resume. Pauses left: ' + z[3][mySlot] + '.'
+    : z && z[0] >= 0 ? nameOf(z[0]) + ' paused the match.'
+    : z ? 'The match goes on in ' + z[2] + '…'
+    : pzPlay() ? 'The match is running. Each player can pause ' + PZ.times + ' times per match, ' + PZ.max + ' s each time.' : 'The match goes on by itself.';
+  if ($('pauseSub').textContent !== t) $('pauseSub').textContent = t;
+}
 function loop(now) {
   requestAnimationFrame(loop);   // v12.8: asked for first, so an error in one frame cannot stop the game
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  const h = heldNow();
+  if (h !== held) { held = h; heldPic = ''; }
+  pzUi();
+  if (h) {   // nothing moves, the picture too
+    queue = []; musicTick(dt); wakeTick(now);
+    const pic = cv.width + 'x' + cv.height;   // a resized canvas is empty: draw it once more
+    if (pic !== heldPic) { heldPic = pic; if (!repDraw(0)) drawSmooth(0); }
+    return;
+  }
   if (hitStop > 0) {
     hitStop -= dt;
     if (mode === 'practice') return;   // freeze game + picture
@@ -4621,14 +4794,14 @@ setVol();
 // =====================================================================
 // 10. MENU, ROOM
 // =====================================================================
-function show(id) { for (const o of ['menu', 'room', 'over', 'pause', 'tour']) $(o).classList.toggle('show', o === id); paused = !!id && mode === 'practice' || mode === 'none'; }
+function show(id) { if (id !== 'pause' && id !== 'room') pzMenu = false; for (const o of ['menu', 'room', 'over', 'pause', 'tour']) $(o).classList.toggle('show', o === id); paused = !!id && mode === 'practice' || mode === 'none'; }
 const shown = () => ['menu', 'room', 'over', 'pause', 'tour'].find(o => $(o).classList.contains('show')) || null;
-// v5.3 pause menu (Esc or the II button). Practice: the game stops. Online: the match keeps running for everyone (only your screen shows the menu).
+// v5.3 pause menu (Esc or the II button). Practice: the game stops. Online: the match stops for everyone, see PZ (v13.7).
 const TOUCH_HELP = 'Turn your phone sideways. <b>◀ ▶</b> run · <b>Jump</b> · <b>Clear</b> high and deep · <b>Smash</b> when the shuttle is above the net · <b>Drop</b> short shot · <b>Skill</b> (in skill mode) · hold <b>◀</b> or <b>▶</b> while hitting: toward the net = short, away = deep (riskier)';
 function openPause() {
   if (mode === 'none' || !S || S.ph === 'over' || S.ph === 'lobby') return;
   const on = mode === 'host' || mode === 'guest';
-  $('pauseSub').textContent = on ? 'Online matches keep running for everyone. Press Esc to go back to the court.' : (tourLabel() ? tourLabel() + ' · ' : '') + (trOn() ? 'Training' : 'First to ' + (S.win || WIN));
+  pauseText();
   $('bPRestart').style.display = mode === 'practice' && !tour ? '' : 'none';
   $('bPRoom').style.display = on ? '' : 'none';
   $('bPMenu').textContent = on ? 'Leave room' : tour ? 'Quit tournament' : 'Main menu';
@@ -4637,7 +4810,7 @@ function openPause() {
   $('pauseKeys').className = 'help' + (lastTouch ? '' : ' k');
   $('pauseKeys').innerHTML = lastTouch ? TOUCH_HELP : [['A D', 'Run'], ['W', 'Jump'], ['J', 'Clear'], ['K', 'Smash'], ['L', 'Drop'], ['S', 'Skill'], ['Esc', 'Resume']].map(k => '<span><b>' + k[0] + '</b>' + k[1] + '</span>').join('');
   setVol();
-  show('pause');
+  show('pause'); pzMenu = true;
 }
 function closePause() { if (shown() !== 'pause') return; show(null); paused = false; }
 addEventListener('keydown', e => {
@@ -5260,7 +5433,16 @@ function scenePic(cv, k, w, x0 = 0, x1 = 1) {   // draws scene k; x0..x1 = which
   BGK.cur = k; try { BGK.draw(c); } finally { BGK.cur = cur; }
   c.restore();
 }
-let bgPics = false;
+let bgPics = false, bgRun = false, bgAt = 0, bgT0 = performance.now();
+function bgTick(now) {   // moving parts of the big picture, about 30 times a second, only while Settings is open
+  if (!$('setPanel').classList.contains('show')) { bgRun = false; return; }
+  requestAnimationFrame(bgTick);
+  if (now - bgAt < 30) return;
+  const still = bgAt && matchMedia('(prefers-reduced-motion:reduce)').matches; bgAt = now; if (still) return;
+  const cv = $('bgFx'), c = cv.getContext('2d'), s = cv.width / W;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(s, 0, 0, s, 0, 0);
+  BGK.prev(c, Math.max(0, now - bgT0) / 1000, s);
+}
 function bgShow() {
   if (!bgPics) {
     bgPics = true;
@@ -5269,7 +5451,10 @@ function bgShow() {
       if (b.dataset.bg !== 'r') scenePic(cv, +b.dataset.bg, 360); else [1, 3, 5].forEach((k, i) => scenePic(cv, k, 360, i / 3, (i + 1) / 3));
     }
   }
-  scenePic($('bgBig'), BGK.cur, 1280);
+  const mv = $('bgMove'), w = Math.round(Math.min(1920, Math.max(1280, Math.max(mv.offsetWidth, mv.offsetHeight * W / H) * (window.devicePixelRatio || 1))));   // as sharp as the screen, up to 1920
+  scenePic($('bgBig'), BGK.cur, w);
+  $('bgFx').width = w; $('bgFx').height = Math.round(w * H / W);
+  bgAt = 0; if (!bgRun) { bgRun = true; requestAnimationFrame(bgTick); }
   $('bgName').textContent = bgPick === 'r' ? 'New place every match' : BGK.BG[BGK.cur].name;
 }
 selGroup('data-bg', bgPick);
@@ -5328,9 +5513,20 @@ $('inName').addEventListener('keydown', e => { if (e.key === 'Enter') $('inName'
 $('bDice').onclick = () => { let n = randName(); while (n === myName) n = randName(); $('inName').value = n; saveName(n); };
 // quick message buttons (in game, in the room and on the end screen)
 for (const el of [$('emoBar'), ...document.querySelectorAll('.emoRow')])
-  el.innerHTML = EMOTES.map((t, i) => '<button data-emo="' + i + '" title="Key ' + (i + 1) + '">' + t + '</button>').join('');
+  el.innerHTML = EMOTES.map((t, i) => '<button data-emo="' + i + '" title="Key ' + (i + 1) + '">' + t + '</button>').join('') + '<button data-chat title="Key 5">Type…</button>';
+for (const b of document.querySelectorAll('[data-chat]')) b.onclick = () => { unlockAudio(); chatOpen(); };
+$('chatIn').addEventListener('input', chatCount);
+$('chatIn').addEventListener('keydown', e => {
+  e.stopPropagation();   // game keys, Esc = pause and "press any key" must not see what is typed
+  if (e.isComposing || e.keyCode === 229) return;   // Enter that only finishes a letter of an input method
+  if (e.repeat && /^(Digit|Numpad)5$/.test(e.code) && !$('chatIn').value) { e.preventDefault(); return; }   // the 5 that opened the box is still held
+  if (e.key === 'Enter') { e.preventDefault(); chatSend(); } else if (e.key === 'Escape') { e.preventDefault(); chatClose(true); }
+});
+$('chatIn').addEventListener('blur', () => chatClose(false));   // clicked somewhere else: closed, the text is kept for next time
+$('chatGo').addEventListener('pointerdown', e => e.preventDefault());   // keep the focus in the box, so blur does not close it first
+$('chatGo').onclick = chatSend;
 for (const b of document.querySelectorAll('[data-emo]')) b.onclick = () => { unlockAudio(); sendEmote(+b.dataset.emo); };
-$('emoBtn').onclick = () => $('emoBar').classList.toggle('show');
+$('emoBtn').onclick = () => { $('emoBar').querySelector('[data-chat]').style.display = mode === 'host' || mode === 'guest' ? '' : 'none'; $('emoBar').classList.toggle('show'); };
 $('bResume').onclick = () => { if (mode === 'practice' && S && S.ph !== 'over') { conStop = true; show(null); paused = false; } };
 $('menuBtn').onclick = () => {   // v5.3: the II button opens the pause menu
   if (mode === 'none') return;
@@ -5389,7 +5585,7 @@ function netErr(e) {
 function leaveOnline(reason) {
   if (mode === 'host' || mode === 'guest') {
     Net.close(); mode = 'none'; mySlot = 0; diff = myDiff; selGroup('data-df', diff); setHash(''); tour = null; tourSlot = null; troom = null; tSel = -1; handUntil = 0; handing = false; clearTimeout(handT); $('swPop').classList.remove('show');
-    G2.meta = null; G2.last = null; roomKey = ''; bub.length = 0; hostEmo.length = 0; $('emoBar').classList.remove('show');
+    G2.meta = null; G2.last = null; roomKey = ''; bub.length = 0; hostEmo.length = 0; $('emoBar').classList.remove('show'); chatClose(true);
     S = newState(1, ['bot', 'bot']); newMatch();   // bots rally behind the menu again
     show('menu'); $('bResume').style.display = 'none';
     if (reason) { $('menuSt').textContent = reason; $('menuSt').classList.add('err'); }
