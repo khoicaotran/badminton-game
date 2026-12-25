@@ -511,7 +511,8 @@ html.training #trainPanel{display:block}
 #setPanel .eslab{background:#1d1c22}
 #bgBig{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none}
 .pnl .ehero{left:15.5%;top:50%;bottom:auto;height:74%;transform:translate(-50%,-50%)}
-.bgcap{position:absolute;left:calc(var(--u)*40 + var(--sl));bottom:calc(var(--u)*34);width:21%;text-shadow:0 2px 12px #000}
+.bgcap{position:absolute;left:calc(var(--u)*40 + var(--sl));bottom:calc(var(--u)*34);width:fit-content;max-width:21%;isolation:isolate;text-shadow:0 2px 12px #000}
+.bgcap::before{content:"";position:absolute;z-index:-1;inset:calc(var(--u)*-16) calc(var(--u)*-34);border-radius:calc(var(--u)*50);background:#0b0a0ecc;filter:blur(calc(var(--u)*22))}
 .bgcap b{display:block;font:italic 800 calc(var(--u)*48)/.95 var(--disp)}.bgcap span{display:block;margin-top:6px;font-size:max(12px,calc(var(--u)*15));font-weight:500}
 .pcon{position:absolute;inset:0 calc(var(--u)*56 + var(--sr)) 0 39%;display:flex;flex-direction:column;justify-content:safe center;gap:calc(var(--u)*28);overflow-y:auto;padding:calc(var(--u)*20) 4px}
 .phd{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -534,7 +535,7 @@ html.training #trainPanel{display:block}
 .aim svg{display:block;width:100%;max-width:calc(var(--u)*350);margin-bottom:calc(var(--u)*8)}
 .aim p{margin:calc(var(--u)*7) 0 0;color:var(--mute);font-weight:500;font-size:max(12px,calc(var(--u)*17));display:flex;align-items:center;gap:9px}.aim .o{color:var(--acc)}
 .aim kbd{font-size:max(12px,calc(var(--u)*17))}
-#helpSk div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid #ffffff17;padding:calc(var(--u)*7) 0}#helpSk div:first-child{border:0;padding-top:0}
+#helpSk div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid #ffffff17;padding:calc(var(--u)*2.5) 0}#helpSk div:first-child{border:0;padding-top:0}
 #helpSk b{font:700 max(14px,calc(var(--u)*20))/1.1 var(--disp);color:var(--c);white-space:nowrap}#helpSk span{color:var(--mute);font-size:max(12px,calc(var(--u)*15));text-align:right;line-height:1.2}
 .pmore{display:flex;flex-wrap:wrap;gap:6px calc(var(--u)*30);color:var(--mute);font-weight:500;font-size:max(12px,calc(var(--u)*17))}.pmore .kb kbd{margin-right:7px}.pmore .tc{display:none}
 .touch .pmore .kb{display:none}.touch .pmore .tc{display:inline}
@@ -558,7 +559,7 @@ html.training #trainPanel{display:block}
 @container (max-aspect-ratio:1/1){
  .pnl .eslab{width:100%;height:20%}.pnl .ehero{left:auto;right:4%;top:.5%;height:18%;transform:none}
  #helpPanel .eslab{height:15%;clip-path:polygon(0 0,100% 0,100% 80%,0 100%)}#helpPanel .ehero{height:14%}
- .bgcap{bottom:auto;top:calc(var(--u)*36);left:calc(var(--u)*32);width:auto}
+ .bgcap{bottom:auto;top:calc(var(--u)*36);left:calc(var(--u)*32);max-width:none}
  .pcon{inset:20% calc(var(--u)*32) 0;justify-content:flex-start;gap:calc(var(--u)*20)}#helpPanel .pcon{top:15%}
  .hands{flex-direction:column;align-items:center}.hands .k{width:calc(var(--u)*110)}.hands .cr .k{width:calc(var(--u)*170)}
  .ptwo{grid-template-columns:1fr;gap:calc(var(--u)*26)}.bgs{grid-template-columns:repeat(3,1fr)}.bgs canvas{height:calc(var(--u)*100)}
@@ -811,7 +812,7 @@ html.training #trainPanel{display:block}
         <div><h3>Hold while hitting</h3>
           <div class="aim"><svg viewBox="0 0 360 92" aria-hidden="true"><path d="M8 84H352" stroke="#f6f2e2" stroke-width="3"/><path d="M180 84V48" stroke="#f6f2e2" stroke-width="4"/><path d="M60 58Q150 -8 214 80" fill="none" stroke="#f5a04a" stroke-width="3" stroke-dasharray="7 6"/><path d="M60 58Q190 -56 334 80" fill="none" stroke="#b5ab98" stroke-width="3" stroke-dasharray="7 6"/><circle cx="60" cy="58" r="7" fill="#f6f2e2"/></svg>
           <p class="o"><kbd id="aimF">D</kbd>Toward the net: short</p><p><kbd id="aimB">A</kbd>Away from the net: deep, riskier</p></div></div>
-        <div><h3>Skills <small>back after 3 points (Teleport 4)</small></h3><div id="helpSk"></div></div>
+        <div><h3>Skills <small>back after 3 points (Teleport, Mirror 4)</small></h3><div id="helpSk"></div></div>
       </div>
       <div class="pmore"><span class="kb"><kbd>Esc</kbd>Pause</span><span class="kb"><kbd>1</kbd> to <kbd>4</kbd>Quick messages</span><span class="tc">Turn your phone sideways for a bigger court.</span></div>
     </div>
@@ -879,18 +880,25 @@ const JDROP_FAST = 1.2, JCLEAR_FAST = 1.08, JDROP = { g: 1700, botWhiff: [0.24, 
 // v3.0: online, a smash flies longer by half the ping (max LAG_MAX s), because lag compensation pushes the shuttle ahead by about that much.
 // v10.7 (Khoi): ground smashes get this too (before: only jump smashes), and every online smash is also 3% slower. Offline play is unchanged.
 const LAG_MAX = 0.15, NET_SMASH = 0.97;
-const VERSION = '12.8';                       // shown small in the top-left corner of the game screen
+const VERSION = '13.6';                       // shown small in the top-left corner of the game screen
 const WIN = 11, CAP = 15;
 // v5.3 SKILLS. In skill mode every player gets one random skill when a match starts.
 // Press S (or the SKILL button) to get it ready; it fires on your next fitting shot. After it fires, it recharges for SKILL_CD points.
 const SKILLS = [
   { id: 'thunder', name: 'Thunder Smash', short: 'THUNDER', col: '#ffd84d', info: 'Your next smash flies 46% faster, with less error. Whoever returns it loses ' + 55 + ' stamina and returns it less accurately.' },
-  { id: 'fake', name: 'Fake Shot', short: 'FAKE SHOT', col: '#c39bff', info: 'Your next shot splits into 3 shuttles on the same path: 1 real, 2 fakes.' },
+  { id: 'fake', name: 'Fake Shot', short: 'FAKE SHOT', col: '#c39bff', info: 'Your next shot splits into 3 shuttles that fly 3 different ways: 1 real, 2 fakes.' },
   // v6.1 (Khoi: 1A 2A 3A)
-  { id: 'tele', name: 'Teleport', short: 'TELEPORT', col: '#4fc3ff', cd: 4, info: 'Press it while the shuttle is on your side: you blink right to the shuttle (in the air for a jump smash if it is high) and time slows down for a moment.' },
-  { id: 'wind', name: 'Second Wind', short: 'SECOND WIND', col: '#6fe08a', info: 'Refills your stamina, you run 15% faster for 3 seconds, and your next 3 hits get a bigger sweet spot, 15% more reach and never go out or into the net.' },
+  { id: 'tele', name: 'Teleport', short: 'TELEPORT', col: '#4fc3ff', cd: 4, info: 'Press it while the shuttle is on your side: you blink right to the shuttle (in the air for a jump smash if it is high) and time slows down for a moment. That hit gets a 30% bigger sweet spot and never goes out or into the net.' },
+  { id: 'wind', name: 'Second Wind', short: 'SECOND WIND', col: '#6fe08a', info: 'Refills your stamina, you run 15% faster for 3 seconds, and your next 3 hits get a bigger sweet spot, 15% more reach and never go out or into the net. In 2v2 your partner also runs 15% faster for 3 seconds.' },
   { id: 'feather', name: 'Feather Touch', short: 'FEATHER', col: '#e8e2ff', info: 'Your next drop is a perfect net shot: it just clears the net and falls almost straight down.' },
+  // v13.0 (Khoi). dbl: only dealt in doubles
+  { id: 'press', name: 'Deep Press', short: 'DEEP PRESS', col: '#ff8a5c', info: 'Your next clear flies 70% faster, lands right on the back line and never goes out. Whoever returns it loses 30 stamina.' },
+  { id: 'link', name: 'Team Link', short: 'TEAM LINK', col: '#ff9bd2', dbl: 1, info: '2v2 only. You and your partner share one stamina bar, both of yours added together, for 4 hits each, and running, jumping and hitting cost 30% less. The first 2 of those hits fly 15% faster and never go out or into the net. When you both have used your 4 hits, the stamina left is split in half.' },
+  { id: 'mirror', name: 'Mirror', short: 'MIRROR', col: '#8ff0e0', dbl: 1, cd: 4, info: '2v2 only. Copies the last skill another player used, your partner included. The copied hit flies 15% faster, gets a 50% bigger sweet spot and never goes out or into the net. It waits until someone has used a skill.' },
 ];
+const PRESS = { fast: 1.7, line: [8, 20], retSt: 30, botWhiff: 0.05 };   // v13.0 Deep Press: speed, landing distance inside the back line (px), stamina lost by whoever returns it
+const LINK = { n: 4, safe: 2, fast: 1.15, max: 200, cost: 0.7 };   // Team Link (Khoi, v13.1 + v13.3): n = hits the link lasts for each partner, safe = how many of them (the first ones) are safe and fast (v13.4), fast = shuttle speed of those hits (not on top of Thunder Smash / Deep Press / Feather Touch), max = biggest shared stamina, cost = stamina price of running, jumping and hitting while linked
+const MIRROR = { sweet: 1.5, fast: 1.15 };   // v13.3 (Khoi): the copied hit is safe, faster and has a bigger sweet spot (p.mr = 1 until that hit is played)
 const skCd = k => SKILLS[k.i].cd || SKILL_CD;   // points to recharge for this player's skill
 const SKILL_CD = 3;                                  // points to recharge after a skill was used
 const THUNDER = { fast: 1.463, err: 0.7, botWhiff: 0.15, retSt: 55, retErr: 1.3 };   // v9.8 (Khoi): 55 (v9.6: 40)   // v9.6 (Khoi): returning it costs 40 stamina (was 25)   // v9.2 (Khoi): speed x1.272 -> x1.463 (+15%). v9.1 (Khoi 4B): whoever returns it loses retSt stamina, return error x1.3   // speed x1.272 (v6.6, Khoi: 6% faster than x1.2), error spread x0.7, bots miss it 15% more often
@@ -903,12 +911,12 @@ const FAKE = { fade: 0.8, alpha: 0.4 };   // fakes vanish at 80% of their net ->
 // want = chance to pick the shot that fits a ready skill (a smash for Thunder, a drop for Feather Touch).
 // windSt = stamina at which bots use Second Wind at once; windUse = chance per shot in a hard moment (see windTime).
 const BOT_SKILL = { thunder: [0.45, 0.6, 0.7, 0.9], fake: [0.18, 0.27, 0.36, 0.45], fooled: [0.67, 0.6, 0.5, 0.4],
-  tele: [0.35, 0.55, 0.75, 0.85], feather: [0.45, 0.6, 0.75, 0.9], want: [0.2, 0.35, 0.5, 0.65],
+  tele: [0.35, 0.55, 0.75, 0.85], feather: [0.45, 0.6, 0.75, 0.9], press: [0.45, 0.6, 0.75, 0.9], link: [0.25, 0.4, 0.55, 0.7], want: [0.2, 0.35, 0.5, 0.65],
   windSt: [45, 55, 65, 75], windUse: [0.25, 0.4, 0.55, 0.7], windWhiff: 0.5 };   // windWhiff: bots miss half as often during the 3 Second Wind hits (their longer reach)
 const MATCH_END_WAIT = 3;   // v9.1 (Khoi 1C): seconds between the match-winning point and the end menu (practice: any key / tap skips)
 let finAt = 0;
 const WIND = { spd: 1.15, t: 3, hits: 3, sweet: 1.5, reach: 1.15 };   // v9.1 (Khoi 5B): next 3 hits: sweet zone x1.5, safe shots (no Out / Net), reach +15%
-const TELE = { ahead: 0.12, slow: 0.35, slowT: 0.55, ease: 0.35, cut: 0.08 };   // Teleport: aim at where the shuttle is in 0.12 s; then everyone runs at 0.35x for 0.55 game-seconds (~1.4 s real), easing back to normal over the last 35% (v6.4, Khoi: longer slow-mo)
+const TELE = { ahead: 0.12, slow: 0.35, slowT: 0.55, ease: 0.35, cut: 0.08, sweet: 1.3 };   // v13.0 (Khoi T1): sweet = bigger sweet spot of the hit right after it (also never out / net).   // Teleport: aim at where the shuttle is in 0.12 s; then everyone runs at 0.35x for 0.55 game-seconds (~1.4 s real), easing back to normal over the last 35% (v6.4, Khoi: longer slow-mo)
 // v6.2 TRAINING (Khoi: A + B, all tools, M1): practice with no score against a shuttle machine (feed) or a bot (rally).
 const TRAIN_FEED = { delay: [1.4, 0.9, 0.5], muzzle: [845, 300], mix: ['c', 'c', 's', 'd'] };   // delay before each feed (s) by speed
 let TR = null;   // training settings while training is on (practice only)
@@ -990,6 +998,8 @@ const BOT_K = { spd: 1.05, react: 0.95, err: 0.95, miss: 0.95, whiff: 0.95, xerr
 const bv = (key, d) => lv((S.md === 1 ? BOT1 : BOT)[key], d) * (BOT_K[key] || 1);   // bot value for the current mode
 // v9.1 (Khoi 2C): in a tournament the bots get harder each round: the first round is one level below the picked level,
 // the final is the picked level, rounds in between are in between (Easy stays Easy). S.tl is set by tourPlay (host / practice only).
+const LEVELS = ['Easy', 'Medium', 'Hard', 'Pro'];
+const botName = () => LEVELS[diff].toUpperCase();   // v13.5 (Khoi): bots are named after the chosen level (tournament bots have their own names)
 const botD = () => S && S.tl !== undefined ? S.tl : diff;
 function tourLv(r) { const R = tour ? tour.rd.length : 1; return diff <= 0 ? 0 : Math.max(0, diff - 1 + (R > 1 ? r / (R - 1) : 1)); }
 // v7.0 (Khoi: doubles bots too good, the net player reacts too fast): in doubles every bot waits a moment after the other
@@ -1094,7 +1104,8 @@ function newState(md, ctrls) {
 function newMatch() {
   S.sc = [0, 0]; S.sv = S.md === 2 ? 2 : 0; S.w = -1; S.mid++; S.lr = 0; S.gw = [0, 0];
   S.stats = S.players.map(() => ({ sm: 0, wn: 0, er: 0, sw: 0 }));   // smashes, winners, errors, sweet-spot hits
-  for (const p of S.players) { p.st = 100; p.sw2 = 0; p.boost = 0; }
+  for (const p of S.players) { p.st = 100; p.sw2 = 0; p.boost = 0; p.tl = 0; p.tpHs = -1; p.mr = 0; }
+  S.tk = null;
   for (const g of gInfo.values()) g.hc = 0;
   dealSkills();
   resetPoint();
@@ -1103,7 +1114,7 @@ function resetPoint() {
   const flow = feedOn(); if (flow) S.sv = 1;   // training machine feeds every point
   if (tutOn()) S.sv = tutStep().id === 'serve' ? 0 : 1;   // v11.5
   S.ph = flow ? 'point' : 'serve'; S.lh = -1; S.lhs = -1; S.rc = 0; S.pw = -1; S.pt++; S.timer = 0; S.msg = '';
-  S.fk = null; S.b.th = 0; S.smc = 0; S.smT = -1;   // v9.8: smashes in a row (count, attacking team)
+  S.fk = null; S.b.th = 0; S.b.dp = 0; S.smc = 0; S.smT = -1;   // v9.8: smashes in a row (count, attacking team)
   for (const k of S.sk) if (k && k.cd > 0) k.cd--;   // skills recharge one step per point
   for (const p of S.players) { if (tutOn() && p.slot) p.x = 870; else if (!(trOn() || tutOn()) || (p.slot === S.sv && !flow)) p.x = servePos(p.slot);   // v6.7 (Khoi): in training only the server moves back; everyone else stays where they are
     p.ai.serveT = 0; p.ai.jumped = false;
@@ -1139,35 +1150,101 @@ function pointTo(t, why) {
 // ---------- SKILLS (v5.3) ----------
 // S.sk[slot] = { i: index in SKILLS, cd: points left to recharge (0 = ready), arm: 1 = ready to fire on the next fitting shot }
 function dealSkills() {   // one random skill per player; doubles partners get different skills when possible
-  S.sk = S.players.map(() => null);
+  S.sk = S.players.map(() => null); S.lu = [];   // lu: last skills used, for Mirror (see noteUse)
   if (!S.skm) return;
+  const pool = SKILLS.map((_, i) => i).filter(i => S.md === 2 || !SKILLS[i].dbl);
   for (const p of S.players) {
     const mate = S.md === 2 ? S.sk[(p.slot + 2) % 4] : null;
-    let i = Math.floor(Math.random() * SKILLS.length);
-    if (mate && mate.i === i && SKILLS.length > 1) i = (i + 1 + Math.floor(Math.random() * (SKILLS.length - 1))) % SKILLS.length;
+    const free = pool.filter(i => !mate || mate.i !== i), i = free[Math.floor(Math.random() * free.length)];
     S.sk[p.slot] = { i, cd: 0, arm: 0 };
   }
 }
 const skReady = slot => { const k = S && S.sk && S.sk[slot]; return !!k && k.cd === 0 && !k.arm; };
-function armSkill(slot) {   // press S: the skill gets ready (glows) and fires on the next fitting shot
-  if (!skReady(slot) || !S.players[slot] || S.ph === 'over' || S.ph === 'lobby') return false;
-  if (SKILLS[S.sk[slot].i].id === 'tele') {   // v6.2 Teleport fires right away, on the machine that moves this player
-    if (mode === 'host' && roster[slot] && roster[slot] !== 'H') return false;   // a guest teleports itself
-    return teleNow(slot);
+// v13.0 Mirror: k.m = index of the copied skill while it is armed (-1 = none). skId = the skill that really fires.
+const skId = k => SKILLS[k.m >= 0 ? k.m : k.i].id;
+const mirrorOf = slot => { const u = (S.lu || []).find(u => u[0] !== slot); return u && SKILLS[u[1]] && SKILLS[u[1]].id !== 'mirror' ? u[1] : -1; };   // the last skill used by anyone else
+function noteUse(slot, id) { S.lu = [[slot, SKILLS.findIndex(q => q.id === id)], ...(S.lu || []).filter(u => u[0] !== slot)].slice(0, 2); }   // newest first, one per player (partners never share a skill, so at most 1 Mirror per team)
+// v13.3 (Khoi): linked partners share ONE stamina bar. S.tk[team] = { id, on, base, d }: base = both bars added when the link starts,
+// d[i] = what partner i has spent (-) or won back (+) since then. Everybody counts only their own d, so host and guests never fight over it;
+// the shared bar is base + d[0] + d[1], and p.st of both partners is that number while the link is on.
+let linkN = 0;
+const linkOf = p => { const L = S.tk && S.tk[p.team]; return L && L.on ? L : null; };
+const linkPool = L => Math.max(0, Math.min(LINK.max, L.base + L.d[0] + L.d[1]));
+const linkPair = t => [S.players[t], S.players[t + 2]];
+const linkSafe = p => p.tl > LINK.n - LINK.safe;   // v13.4: is the next hit one of the safe ones?
+const staCost = p => linkOf(p) ? LINK.cost : 1;
+function linkSet(t) { const v = linkPool(S.tk[t]); for (const q of linkPair(t)) q.st = q.lp = v; }
+function linkStart(t) {   // host / practice
+  S.tk = S.tk || [null, null];
+  if (S.tk[t] && S.tk[t].on) return;   // already linked: only the hits start again
+  const [a, b] = linkPair(t); if (!a || !b) return;
+  S.tk[t] = { id: Date.now() % 1e6 * 100 + ++linkN % 100, on: 1, base: a.st + b.st, d: [0, 0] }; linkSet(t);
+}
+function linkEnd(t) { const v = linkPool(S.tk[t]); S.tk[t].on = 0; for (const q of linkPair(t)) q.st = Math.min(100, v / 2); }   // what is left is split in half
+function linkTick() {   // after the players moved
+  if (S.tk) for (let t = 0; t < 2; t++) {
+    const L = S.tk[t], ps = linkPair(t); if (!L || !L.on || !ps[1]) continue;
+    const own = ps.map(q => mode === 'guest' ? q.slot === mySlot : q.ctrl !== 'net');
+    ps.forEach((q, i) => { if (own[i]) L.d[i] += q.st - q.lp; });
+    const sum = L.base + L.d[0] + L.d[1], over = sum - Math.max(0, Math.min(LINK.max, sum)), i = own.indexOf(true);
+    if (over && i >= 0) L.d[i] -= over;   // nothing is saved up above a full bar or below an empty one
+    linkSet(t);
+    if (mode !== 'guest' && !(ps[0].tl > 0) && !(ps[1].tl > 0)) linkEnd(t);
   }
-  S.sk[slot].arm = 1;
+}
+function linkRead(a) {   // guest: the host's message
+  if (!a) return;
+  S.tk = S.tk || [null, null];
+  a.forEach((v, t) => {
+    const L = S.tk[t]; if (!S.players[t + 2]) return;
+    if (!v) { if (L && L.on) linkEnd(t); return; }
+    if (!L || !L.on || L.id !== v[0]) { S.tk[t] = { id: v[0], on: 1, base: v[1], d: [v[2], v[3]] }; linkSet(t); return; }
+    linkPair(t).forEach((q, i) => { if (q.slot !== mySlot) L.d[i] = v[2 + i]; });
+  });
+}
+function linkSync(p, h, hit) {   // host, v13.1: play a guest's hit with the Team Link hits the guest itself had
+  const late = h.tl && h.tl[1] !== (p.gl | 0), keep = p.tl;   // late: my newest Team Link had not reached the guest yet, so this hit was a normal one
+  p.mr = h.mr | 0;
+  if (h.tl) p.tl = Math.max(0, Math.min(LINK.n, h.tl[0] | 0));
+  hit();
+  if (late) p.tl = keep;
+}
+function grantMate(p, id) {   // host / practice: what a skill gives the partner. A guest partner gets it through the counters p.gw / p.gl (snapshot gr)
+  if (mode === 'guest' || S.md !== 2) return;
+  const q = S.players[(p.slot + 2) % 4]; if (!q) return;
+  if (id === 'wind') { q.gw = (q.gw | 0) + 1; if (q.ctrl !== 'net') q.boost = WIND.t; }
+  if (id === 'link') { q.gl = (q.gl | 0) + 1; q.tl = LINK.n; linkStart(p.team); }
+}
+const teleOn = p => p.tpHs === S.hs;   // v13.0: this player teleported to the shuttle that is flying now
+function armSkill(slot, copy) {   // copy: the skill a guest's Mirror copied (its own screen decides)     // press S: the skill gets ready (glows) and fires on the next fitting shot
+  if (!skReady(slot) || !S.players[slot] || S.ph === 'over' || S.ph === 'lobby') return false;
+  const k = S.sk[slot];
+  if (SKILLS[k.i].id === 'mirror') {
+    const m = copy >= 0 && SKILLS[copy] && SKILLS[copy].id !== 'mirror' ? copy : mirrorOf(slot);
+    if (m < 0) { if (slot === mySlot) toast('Mirror: nobody else has used a skill yet'); return false; }
+    k.m = m;
+  }
+  if (skId(k) === 'tele') {   // v6.2 Teleport fires right away, on the machine that moves this player
+    const ok = !(mode === 'host' && roster[slot] && roster[slot] !== 'H') && teleNow(slot);   // a guest teleports itself
+    if (!ok) k.m = -1;
+    return ok;
+  }
+  k.arm = 1;
   if (slot === mySlot) sfx('arm');
   return true;
 }
 // When a player hits: if the skill is ready and fits the shot, it fires (returns its id) and starts to recharge.
+const mirrorOn = p => { const k = S.sk && S.sk[p.slot]; return p.mr > 0 || (!!k && k.arm > 0 && k.m >= 0); };   // v13.3: the next hit is a copied one
 function takeSkill(slot, kind) {
   const k = S.sk && S.sk[slot]; if (!k || !k.arm) return '';
-  const id = SKILLS[k.i].id;
+  const id = skId(k);
   if (kind === 'sh' || kind === 'ss') return '';      // never on a serve
   if (id === 'thunder' && kind !== 's') return '';    // Thunder Smash waits for a smash
   if (id === 'feather' && kind !== 'd') return '';    // Feather Touch waits for a drop
-  if (id === 'tele' || id === 'wind') return '';      // these fire by themselves (selfSkill), not on a hit
-  k.arm = 0; k.cd = skCd(k);
+  if (id === 'press' && kind !== 'c') return '';      // Deep Press waits for a clear
+  if (id === 'tele' || id === 'wind' || id === 'link') return '';      // these fire by themselves (selfSkill), not on a hit
+  if (k.m >= 0) S.players[slot].mr = 1;   // v13.3
+  k.arm = 0; k.cd = skCd(k); k.m = -1; noteUse(slot, id);
   return id;
 }
 function skillPop(id) {   // big name of the skill above the net + sound
@@ -1185,13 +1262,15 @@ function teleTarget(p) {
 }
 function selfSkill(p) {
   const k = S.sk && S.sk[p.slot]; if (!k || !k.arm || !S.players[p.slot]) return;
-  const id = SKILLS[k.i].id; let ox = p.x;
-  if (id !== 'wind') return;
-  p.st = 100; p.boost = WIND.t; p.sw2 = WIND.hits;
+  const id = skId(k); let ox = p.x;
+  if (id === 'link') p.tl = LINK.n;
+  else if (id === 'wind') { p.st = Math.max(100, p.st); p.boost = WIND.t; p.sw2 = WIND.hits; }
+  else return;
   skUsed(p, id, ox);
 }
 function skUsed(p, id, ox) {   // a self skill fired: recharge, effects, tell the others
-  const k = S.sk[p.slot]; k.arm = 0; k.cd = skCd(k);
+  const k = S.sk[p.slot]; if (k.m >= 0 && id !== 'link') p.mr = 1;   // v13.3: a copied Teleport / Second Wind: the next hit gets the Mirror bonus
+  k.arm = 0; k.cd = skCd(k); k.m = -1; noteUse(p.slot, id); grantMate(p, id);
   useFx(p.slot, id, ox, p.x); skillPop(id);
   if (id === 'tele') { S.slo = TELE.slowT; S.sloHs = S.hs; }
   if (mode === 'guest' && p.slot === mySlot) { G2.ue = [(G2.ue ? G2.ue[0] : 0) + 1, id, Math.round(ox)]; G2.skHold = performance.now() + 900; }
@@ -1212,16 +1291,20 @@ function teleNow(slot) {
   else if (c.y < FLOOR - 95) x = c.x - p.f * (16 + 34);                                      // overhead on the ground
   else x = c.x - p.f * (16 + 67);                                                             // low shot
   const lo = p.team === 0 ? COURT_L - 18 - RUNOFF : NETX + 26, hi = p.team === 0 ? NETX - 26 : COURT_R + 18 + RUNOFF;
-  p.x = Math.max(lo, Math.min(hi, x)); p.y = y; p.vy = 0; p.air = air; p.vx = 0;
+  p.x = Math.max(lo, Math.min(hi, x)); p.y = y; p.vy = 0; p.air = air; p.vx = 0; p.tpHs = S.hs;
   if (p.ai) { p.ai.tx = p.x; p.ai.t = 0.25; if (missOn(p)) { p.ai.mk = 'bad'; p.ai.mTx = p.x; p.ai.mWait = 0; } }   // a bot that was going to miss this shot now hits it badly
   skUsed(p, 'tele', ox);
   return true;
 }
 const uFx = [];   // effects of Teleport / Second Wind: { slot, id, ox, nx, t }
-function useFx(slot, id, ox, nx) { uFx.push({ slot, id, ox, nx, t: 0 }); }
+function useFx(slot, id, ox, nx) {
+  uFx.push({ slot, id, ox, nx, t: 0 });
+  if (id === 'link') for (const q of [S.players[slot]]) if (q) { q.thHit = 0.9; q.thN = -1; q.thC = '#ff9bd2'; }
+  if (S.md === 2 && id === 'wind') uFx.push({ slot: (slot + 2) % 4, id, ox, nx, t: 0, half: 1 });   // v13.0: the partner runs faster too
+}
 function drawUseFx(dt) {
   for (let i = uFx.length - 1; i >= 0; i--) {
-    const f = uFx[i]; f.t += dt; const T = f.id === 'wind' ? 1.3 : 0.6, u = f.t / T;
+    const f = uFx[i]; f.t += dt; const T = f.id === 'wind' ? 1.3 : f.id === 'link' ? 0.9 : 0.6, u = f.t / T;
     if (u >= 1) { uFx.splice(i, 1); continue; }
     const p = S.players[f.slot]; if (!p) continue;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -1237,8 +1320,13 @@ function drawUseFx(dt) {
       for (let q = 0; q < 24; q++) { const h = (q * 37 % 100) / 100, w = ((q * 53) % 100) / 100 - 0.5; ctx.globalAlpha = A * (0.5 + 0.5 * h); ctx.fillRect(f.ox + w * 60, FLOOR - 20 - h * 170 - u * 60, 3, 3); }
       ctx.globalAlpha = A * 0.8; ctx.strokeStyle = '#a8e6ff'; ctx.lineWidth = 2.5; ctx.setLineDash([2, 10]); ctx.beginPath();
       ctx.moveTo(f.ox, FLOOR - 100); ctx.quadraticCurveTo((f.ox + p.x) / 2, Math.min(FLOOR, p.y) - 200, p.x, p.y - 110); ctx.stroke(); ctx.setLineDash([]);
+    } else if (f.id === 'link') {   // v13.0 Team Link: a ring at both players' feet and a band of light between them
+      const A = 1 - u, q = S.players[(f.slot + 2) % 4] || p;
+      for (const o of [p, q]) { ctx.globalAlpha = A; ctx.strokeStyle = '#ff9bd2'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(o.x, FLOOR + 3, 24 + 40 * u, (24 + 40 * u) * 0.22, 0, 0, 7); ctx.stroke(); }
+      const n = Math.min(1, u * 3), y0 = p.y - 95, y1 = q.y - 95, ex = p.x + (q.x - p.x) * n, ey = y0 + (y1 - y0) * n;
+      for (const [w, a, c] of [[14, 0.25, '#ff9bd2'], [4, 0.9, '#ffe3f3']]) { ctx.globalAlpha = A * a; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x, y0); ctx.quadraticCurveTo((p.x + ex) / 2, Math.min(y0, ey) - 40 * n, ex, ey); ctx.stroke(); }
     } else if (f.id === 'wind') {
-      const A = u < 0.8 ? 1 : (1 - u) / 0.2, x = p.x, y = p.y;
+      const A = (u < 0.8 ? 1 : (1 - u) / 0.2) * (f.half ? 0.55 : 1), x = p.x, y = p.y;
       const g = ctx.createRadialGradient(x, y - 85, 0, x, y - 85, 95);
       g.addColorStop(0, '#d6ffd988'); g.addColorStop(0.4, '#6fe08a55'); g.addColorStop(1, '#6fe08a00');
       ctx.globalAlpha = A; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 85, 95, 0, 7); ctx.fill();
@@ -1434,18 +1522,36 @@ function doHit(slot, kind, bx, by, r1, r2, air, ad, q, sw, lx, sk) {   // sw: sw
   if (th) { fast = (fast || 1) * THUNDER.fast; q = Math.round(q * THUNDER.err); }   // Thunder Smash: faster and more accurate
   const smash = kind === 's' && by < NET_TOP - 25;   // a real smash; lower than this aim() makes it a flat drive
   if (smash && online()) fast = (fast || 1) * NET_SMASH;   // v10.7
+  const pr = sk === 'press' && kind === 'c';   // v13.0 Deep Press
+  if (pr) { fast = Math.max(fast || 1, PRESS.fast); ad = 1; }
+  const real = kind !== 'sh' && kind !== 'ss', lk = pl && real && linkSafe(pl), mr = pl && real && pl.mr > 0;   // v13.1 Team Link hit, v13.3 Mirror hit
+  if (mr) pl.mr = 0;
+  if (mr && sk !== 'feather') fast = (fast || 1) * MIRROR.fast;
+  else if (lk && !th && !pr && sk !== 'feather') fast = (fast || 1) * LINK.fast;
   if (S.b.ft) q = Math.round(q * FEATHER.err);   // returning a Feather Touch is harder
   if (S.b.th && kind !== 'sh' && kind !== 'ss' && pl) {   // v9.1: returning a Thunder Smash hurts (the owner of the player sends its stamina, so this also works online)
-    q = Math.round(q * THUNDER.retErr); useSta(pl, THUNDER.retSt); burst(pl.x, pl.y - 90, '#ffd84d', 10); pl.thHit = 0.9;
+    q = Math.round(q * THUNDER.retErr); useSta(pl, THUNDER.retSt); burst(pl.x, pl.y - 90, '#ffd84d', 10); pl.thHit = 0.9; pl.thN = THUNDER.retSt; pl.thC = '#ffd84d';
   }
-  const ft = sk === 'feather' && kind === 'd';
+  if (S.b.dp && kind !== 'sh' && kind !== 'ss' && pl) { useSta(pl, PRESS.retSt); burst(pl.x, pl.y - 90, '#ff8a5c', 8); pl.thHit = 0.9; pl.thN = PRESS.retSt; pl.thC = '#ff8a5c'; }   // v13.0: returning a Deep Press costs stamina
+  let ft = sk === 'feather' && kind === 'd';
   const safe = pl && pl.sw2 > 0 && kind !== 'sh' && kind !== 'ss';   // v9.1 Second Wind: no aim error, so it never goes Out or into the Net
   if (safe) { q = 0; pl.sw2--; }
-  const v = ft ? featherAim(t, bx, by, r1) : aim(kind, t, bx, by, r1, r2, air, ad, q, fast, 0, smash || (kind === 's' && air) ? lx : 0, sweet);
+  if (pl && kind !== 'sh' && kind !== 'ss') { if (teleOn(pl) || lk || mr) q = 0; if (pl.tl > 0) pl.tl--; }   // v13.0: the hit after a Teleport is safe too; v13.1: so are the Team Link hits
+  if (pr) { q = 0; const [lo, hi] = AIM.c[2]; r1 = (HALF / CK - PRESS.line[0] - r1 * (PRESS.line[1] - PRESS.line[0]) - lo) / (hi - lo); }   // the r1 that lands just inside the back line
+  let v = ft ? featherAim(t, bx, by, r1) : aim(kind, t, bx, by, r1, r2, air, ad, q, fast, 0, smash || (kind === 's' && air) ? lx : 0, sweet);
+  if (ft && (mr || lk || safe)) {   // v13.3: from right under the net a Feather Touch can still fall back; then a safe one is played as a normal safe drop
+    const b = { x: bx, y: by, vx: v.vx, vy: v.vy, k: v.k, g: v.g, ft: 1, ns: frac(r1 * 9301.7 + r2 * 49297.3) };
+    for (let i = 0; i < 1200 && b.y < FLOOR - 3; i++) stepB(b, 1 / 240);
+    if ((b.x - NETX) * (t ? 1 : -1) > 0) { ft = false; v = aim(kind, t, bx, by, r1, r2, air, ad, 0, 0, 0, 0, sweet); }
+  }
+  if (!ft && (safe || lk || mr || pr || (pl && teleOn(pl))) && kind !== 'sh' && kind !== 'ss') {   // v13.1: a safe hit really clears the net
+    const T = v.T || 0.7;
+    for (let i = 1; i <= 16 && netStops(v, bx, by, t); i++) { const w = aim(kind, t, bx, by, r1, r2, air, i > 8 ? 1 : ad, 0, 0, T + i * 0.07, 0, sweet); if (w.ok) v = w; }
+  }
   S.srv = kind === 'sh' || kind === 'ss';   // true until someone returns the serve
   Object.assign(S.b, { x: bx, y: by, vx: v.vx, vy: v.vy, k: v.k, g: v.g, held: 0, ns: frac(r1 * 9301.7 + r2 * 49297.3), ev: null });
   delete S.b.tx; delete S.b.ty;   // forget the guest's old smoothing target (it was making guest serves fly off)
-  S.b.th = th ? 1 : 0; S.b.ft = ft ? 1 : 0; S.fk = null;
+  S.b.th = th ? 1 : 0; S.b.ft = ft ? 1 : 0; S.b.dp = pr ? 1 : 0; S.fk = null;
   if (S.b.k === SHOT_PHYS.s.k) { S.smc = S.smT === t ? (S.smc || 0) + 1 : 1; S.smT = t; } else if (S.smT === t) S.smc = 0;   // v9.8: the attacker's smash chain (the defender's returns keep it)
   S.lh = t; S.lhs = slot; S.hs++; S.ph = 'rally'; S.msg = ''; S.rc++;
   if (online()) segSet(S.hs, twT0 !== null ? twT0 : hostNow());   // v7.6 new flight (host clock)
@@ -1460,6 +1566,16 @@ function doHit(slot, kind, bx, by, r1, r2, air, ad, q, sw, lx, sk) {   // sw: sw
   if (st && mode !== 'guest') { if (kind === 's') st.sm++; if (sweet) st.sw++; }   // guests get the stats from the host
   if (trOn() && slot === 0) { TR.st.h++; if (sweet) TR.st.sw++; }
   if (online() && S.seg) fxAt(S.seg.t0, () => hitFx(bx, by, power, sweet)); else hitFx(bx, by, power, sweet);   // v7.9: when the drawn shuttle gets there
+}
+function netStops(v, x, y, t) {   // v13.1: would this flight touch the net (1 px spare, so the step size does not matter)?
+  const b = { x, y, vx: v.vx, vy: v.vy, k: v.k, g: v.g }, sd = t ? 1 : -1, R = NETP.R + 1;
+  for (let i = 0; i < 1200 && b.y < FLOOR - 3; i++) {
+    const px = b.x, py = b.y; stepB2(b, 1 / 240);
+    if ((px - NETX) * (b.x - NETX) <= 0 && px !== b.x && py + (b.y - py) * (px - NETX) / (px - b.x) > NET_TOP - R) return true;
+    if (netDist(b.x, b.y) < R && (netDist(px, py) >= R || i)) return true;
+    if ((b.x - NETX) * sd < -R) return false;
+  }
+  return true;
 }
 let hxN = 0;   // counts hits, so guests can tell a new hit effect from the host
 let popRc = 0;
@@ -1523,13 +1639,13 @@ function segSet(hs, t0) {   // S.b was just set by a hit: start a new flight at 
   const b = S.b;
   b.x = r2d(b.x); b.y = r2d(b.y); b.vx = r2d(b.vx); b.vy = r2d(b.vy); b.k = +(+(b.k || DRAG)).toFixed(4); b.g = +(b.g || G);
   b.ns = b.ns === undefined ? 0.5 : +b.ns.toFixed(6);
-  S.seg = { hs, t0: +t0.toFixed(2), x: b.x, y: b.y, vx: b.vx, vy: b.vy, k: b.k, g: b.g, ns: b.ns, th: b.th | 0, ft: b.ft | 0 };
+  S.seg = { hs, t0: +t0.toFixed(2), x: b.x, y: b.y, vx: b.vx, vy: b.vy, k: b.k, g: b.g, ns: b.ns, th: b.th | 0, ft: b.ft | 0, dp: b.dp | 0 };
   const sl = S.segs || (S.segs = []); while (sl.length && sl[sl.length - 1].t0 >= S.seg.t0) sl.pop(); sl.push(S.seg); if (sl.length > 4) sl.shift();
   if (S.bh) { let n = S.bh.length; while (n && S.bh[n - 1].t >= S.seg.t0) n--; S.bh.length = n; }
   bhPush(S.seg.t0, b.x, b.y); S.bt = S.seg.t0;
 }
-function segLoad(a) {   // guest: start the host's flight [hs, t0, x, y, vx, vy, k, g, ns, th, ft] and run it up to now
-  Object.assign(S.b, { x: a[2], y: a[3], vx: a[4], vy: a[5], k: a[6], g: a[7], ns: a[8], th: a[9] | 0, ft: a[10] | 0, held: 0, ev: null });
+function segLoad(a) {   // guest: start the host's flight [hs, t0, x, y, vx, vy, k, g, ns, th, ft, dp] and run it up to now
+  Object.assign(S.b, { x: a[2], y: a[3], vx: a[4], vy: a[5], k: a[6], g: a[7], ns: a[8], th: a[9] | 0, ft: a[10] | 0, dp: a[11] | 0, held: 0, ev: null });
   delete S.b.tx; delete S.b.ty;
   segSet(a[0], a[1]); bAdvance(hostNow());
 }
@@ -1610,7 +1726,7 @@ function twFix(fn) {   // the flight changes (late hit, correction): keep the dr
   if (isFinite(ax) && isFinite(b.x)) { bOff.x += ax - b.x; bOff.y += ay - b.y; }
 }
 // (v7.9) the drawn shuttle copies the look (Thunder, Feather, smash trail) of the flight it is drawn on, not of the newest flight
-function dispLook(db, dp) { const g = dp && dp.sg; if (g) { db.th = g.th; db.ft = g.ft; db.k = g.k; db.g = g.g; } return db; }
+function dispLook(db, dp) { const g = dp && dp.sg; if (g) { db.th = g.th; db.ft = g.ft; db.dp = g.dp; db.k = g.k; db.g = g.g; } return db; }
 function contact(p) { return { x: p.x + p.f * 16, y: p.y - 98 }; }
 // The racket may only touch the shuttle on the player's own side of the net (it can follow through over the net after the hit).
 const ownSide = (p, x) => (x - NETX) * p.f < 0;
@@ -1636,9 +1752,10 @@ function movePlayer(p, dt, spd) {
   if (p.boost > 0) p.boost -= dt;
   p.vx = (p.in.r - p.in.l) * RUN * (spd || 1) * staFac(p) * (p.boost > 0 ? WIND.spd : 1);
   const moving = p.vx !== 0;
-  if (moving) p.st -= STA.run * dt;
-  else if (!p.air) p.st += (S.ph === 'rally' ? STA.regen : STA.rest) * dt;
-  p.st = Math.max(0, Math.min(100, p.st));
+  const cap = linkOf(p) ? LINK.max : 100;   // v13.3
+  if (moving) p.st -= STA.run * staCost(p) * dt;
+  else if (!p.air && p.st < cap) p.st = Math.min(cap, p.st + (S.ph === 'rally' ? STA.regen : STA.rest) * dt);
+  p.st = Math.max(0, Math.min(cap, p.st));
   p.x += p.vx * dt;
   let lo = p.team === 0 ? COURT_L - 18 - RUNOFF : NETX + 26, hi = p.team === 0 ? NETX - 26 : COURT_R + 18 + RUNOFF;
   // During the serve, everyone stays behind their short service line (an invisible wall that glows when touched).
@@ -1670,12 +1787,12 @@ function bufPlay(p, dt) {
 function press(p, k) {        // k: 'w' jump, 'j' clear, 'k' smash, 'd' drop
   if (k === 'w') {
     if (serveRole(p)) { if (p.slot === mySlot) noJumpT = 1.6; return null; }   // no jumping while serving or receiving
-    if (!p.air) { p.vy = -JUMP * (0.8 + 0.2 * Math.min(1, p.st / STA.low)); p.air = 1; useSta(p, STA.jump); } return null; }
+    if (!p.air) { p.vy = -JUMP * (0.8 + 0.2 * Math.min(1, p.st / STA.low)); p.air = 1; useSta(p, STA.jump * staCost(p)); } return null; }
   const kind = k === 'j' ? 'c' : k === 'k' ? 's' : 'd';
   if (S.ph === 'serve' && S.sv === p.slot && S.b.held) return { serve: kind === 'd' ? 'ss' : 'sh' };
   if (p.cd > 0) return null;
   p.sw = SWING; p.cd = COOLDOWN; p.shot = kind; p.hitDone = false;
-  useSta(p, kind === 's' ? (p.air ? STA.jsmash : STA.smash) : STA.swing);
+  useSta(p, (kind === 's' ? (p.air ? STA.jsmash : STA.smash) : STA.swing) * staCost(p));
   return null;
 }
 // Aim depth from the run keys held while hitting: toward the net = short (-1), away from the net = deep (+1).
@@ -1694,7 +1811,7 @@ function isSweet(p, kind, air, ad, q) {   // undo spread() to get back the timin
   return m2 <= ACC.sweetFx * ACC.sweetFx;
 }
 function sweetK(p, kind, air, b) {   // v5.1: sweet zone size for this shot (see SWEET_K); v9.1: x WIND.sweet during Second Wind
-  const w = p && p.sw2 > 0 ? WIND.sweet : 1;
+  const w = !p ? 1 : Math.max(p.sw2 > 0 ? WIND.sweet : 1, teleOn(p) ? TELE.sweet : 1, mirrorOn(p) ? MIRROR.sweet : 1);   // v13.0: Teleport, Team Link
   if (air && kind === 's') return SWEET_K.js * SWEET_ALL * w;
   if (!air && b.y > p.y - 95) return SWEET_K.low * SWEET_ALL * w;   // low shots (lifts, net shots)
   return (SWEET_K[kind] || OTHER_SWEET_K) * SWEET_ALL * w;
@@ -1816,9 +1933,14 @@ function proShot(p) {
   }
   ai.lastK = key; return key;
 }
+function botSk(p) {   // v13.0: the skill this bot would fire now ('' = Mirror with nothing to copy yet)
+  const k = S.sk[p.slot], id = SKILLS[k.i].id; if (id !== 'mirror') return id;
+  const m = mirrorOf(p.slot); return m < 0 ? '' : SKILLS[m].id;
+}
 function skillShot(p, key, d) {   // v10.5: a bot with a ready skill often picks the shot that fits it
   if (!skReady(p.slot) || Math.random() >= lv(BOT_SKILL.want, d)) return key;
-  const id = SKILLS[S.sk[p.slot].i].id;
+  const id = botSk(p);
+  if (id === 'press' && key !== 'k' && S.b.y >= NET_TOP - 25 && rivals(p).some(o => Math.abs(o.x - NETX) < 260 * CK)) return 'j';   // v13.0: a shuttle too low to smash, and someone is not at the back
   if (id === 'thunder' && S.b.y < NET_TOP - 25 && (!isPro() || weakMoment(p))) return 'k';
   if (id === 'feather' && rivals(p).every(o => Math.abs(o.x - NETX) > 170 * CK)) return 'd';   // nobody waits at the net
   return key;
@@ -1826,6 +1948,7 @@ function skillShot(p, key, d) {   // v10.5: a bot with a ready skill often picks
 function goodSkill(p, id, key, d) {   // v10.5: use the ready skill on this hit?
   if (id === 'thunder') return key === 'k' && Math.random() < lv(BOT_SKILL.thunder, d) * (isPro() && !weakMoment(p) ? 0.25 : 1);   // Pro keeps it for a weak moment
   if (id === 'feather') return key === 'd' && Math.random() < lv(BOT_SKILL.feather, d);
+  if (id === 'press') return key === 'j' && Math.random() < lv(BOT_SKILL.press, d);
   return id === 'fake' && Math.random() < lv(BOT_SKILL.fake, d);
 }
 // v10.5: when does a bot use Second Wind? At once when tired; otherwise in a hard moment on a shot it has to return:
@@ -1904,7 +2027,7 @@ function missPlan(p, px) {
   if (S.b.k === SHOT_PHYS.s.k) ai.mk = 'late';
   else if (Math.abs(px - NETX) < 190 * CK) ai.mk = Math.abs(d) > 60 ? 'short' : 'bad';
   else ai.mk = r < hi.bad ? 'bad' : r < hi.bad + hi.early ? 'early' : 'late';
-  if (ai.mk === 'bad' && p.sw2 > 0) ai.mk = 'late';   // Second Wind hits never go out or into the net
+  if (ai.mk === 'bad' && (p.sw2 > 0 || linkSafe(p))) ai.mk = 'late';   // Second Wind hits never go out or into the net
   const gap = rnd(MISS.gap[0], MISS.gap[1]);
   ai.mTx = ai.mk === 'early' || ai.mk === 'bad' ? tx + rnd(-12, 12) : Math.abs(d) > gap ? tx - Math.sign(d) * gap : p.x;
   ai.mWait = ai.mk === 'short' ? rnd(MISS.shortT[0], MISS.shortT[1]) : ai.mk === 'late' ? rnd(MISS.lateT[0], MISS.lateT[1]) : 0;
@@ -1959,8 +2082,11 @@ function bot(p, dt) {
   const ai = p.ai, d = botD();
   p.in.l = p.in.r = 0;
   if (skReady(p.slot) && S.ph === 'rally') {   // v6.1: Second Wind when it helps (windTime); Teleport on a far incoming shot
-    const id = SKILLS[S.sk[p.slot].i].id;
+    const id = botSk(p);
     if (id === 'wind' && windTime(p, d)) armSkill(p.slot);
+    if (id === 'link' && S.lh >= 0 && S.lh !== p.team && !S.b.held && p.ai.lkFor !== S.hs) {   // v13.0 Team Link: thinks about it once per shot it has to take
+      p.ai.lkFor = S.hs; if (takesShot(p, predict(p.team)) && Math.random() < lv(BOT_SKILL.link, d)) armSkill(p.slot);
+    }
     if (id === 'tele' && !isPro()) botTele(p, d, dt);
     else if (id === 'tele' && S.lh >= 0 && S.lh !== p.team && !S.b.held && ownSide(p, S.b.x) && ai.tkFor !== S.hs) {   // once per shot, when it is on my side
       const far = Math.abs(teleTarget(p) - p.x) > 150 || (S.b.y < NET_TOP - 60 && S.b.vy > 0 && Math.abs(S.b.x - p.x) > 90);
@@ -1988,7 +2114,7 @@ function bot(p, dt) {
       ai.t = bv('react', d); ai.hold = false;
       ai.tx = S.md === 2 ? dblHome(p) : startPos(p.slot, S.md);
       if (S.lh !== p.team) {
-        if (ai.hs !== S.hs) { ai.hs = S.hs; ai.whiff = Math.random() < (bv('whiff', d) + (S.b.k === SHOT_PHYS.s.k ? bv('defW', d) : 0) + (S.b.th ? THUNDER.botWhiff : 0) + (S.b.ft ? FEATHER.botWhiff : 0) + (S.md === 1 && S.b.g === JDROP.g ? lv(JDROP.botWhiff, d) : 0) + smashPress(d)) * (p.sw2 > 0 ? BOT_SKILL.windWhiff : 1); ai.mine = true; ai.mk = ''; ai.mWait = 0; ai.mFor = -1; }   // decide once per incoming shot; v9.8 smashPress = smashes in a row; v5.2 defW = extra miss chance vs a smash (weaker Hard defense)
+        if (ai.hs !== S.hs) { ai.hs = S.hs; ai.whiff = Math.random() < (bv('whiff', d) + (S.b.k === SHOT_PHYS.s.k ? bv('defW', d) : 0) + (S.b.th ? THUNDER.botWhiff : 0) + (S.b.ft ? FEATHER.botWhiff : 0) + (S.b.dp ? PRESS.botWhiff : 0) + (S.md === 1 && S.b.g === JDROP.g ? lv(JDROP.botWhiff, d) : 0) + smashPress(d)) * (p.sw2 > 0 ? BOT_SKILL.windWhiff : 1); ai.mine = true; ai.mk = ''; ai.mWait = 0; ai.mFor = -1; }   // decide once per incoming shot; v9.8 smashPress = smashes in a row; v5.2 defW = extra miss chance vs a smash (weaker Hard defense)
         const px = predict(p.team);
         if (ai.outFor !== S.hs) {   // v7.4: is this shot going out behind my back line? decide once whether to leave it
           ai.outFor = S.hs; const q = { x: S.b.x, y: S.b.y, vx: S.b.vx, vy: S.b.vy, k: S.b.k, g: S.b.g };
@@ -2021,7 +2147,7 @@ function bot(p, dt) {
       let key = isPro() ? proShot(p) : o ? smartShot(p, o) : S.b.y < NET_TOP - 25 && r < bv('smash', d) ? 'k' : r < 0.65 ? 'j' : 'd';
       if (p.air && isAtk()) key = ai.fkS === S.hs ? fakeKey(p) : 'k';   // v10.9: a jump is a smash, unless it was a fake from the start
       if (!missOn(p) && !(p.air && ai.fkS === S.hs)) key = skillShot(p, key, d);
-      if (!missOn(p) && skReady(p.slot) && goodSkill(p, SKILLS[S.sk[p.slot].i].id, key, d)) armSkill(p.slot);
+      if (!missOn(p) && skReady(p.slot) && goodSkill(p, botSk(p), key, d)) armSkill(p.slot);
       press(p, key);
     }
   }
@@ -2042,7 +2168,7 @@ function bot(p, dt) {
       else if (h.kind === 'd') ad = z === 2 ? -1 : 0; else if (h.kind === 'c') ad = z === 0 ? 1 : ad;
     }
     const bm = ai.tHs === S.hs && !isPro() ? (ai.tGood ? 0 : rnd(0.4, 1) * bv('miss', d)) : rnd(0, bv('miss', d));   // after a Teleport: rarely perfect
-    doHit(p.slot, h.kind, h.x, h.y, h.r1, h.r2, h.a, ad, spread(p, h.kind, ad, bm, h.a) + Math.round(rnd(0, bv('xerr', d))), bm <= bv('miss', d) * Math.min(1, lv(BOT_SWEET, d) * sweetK(p, h.kind, h.a, h) / OTHER_SWEET_K), undefined, takeSkill(p.slot, h.kind));   // v5.1: bot sweet chance BOT_SWEET
+    doHit(p.slot, h.kind, h.x, h.y, h.r1, h.r2, h.a, ad, spread(p, h.kind, ad, bm / (mirrorOn(p) ? MIRROR.sweet : 1), h.a) + Math.round(rnd(0, bv('xerr', d))), bm <= bv('miss', d) * Math.min(1, lv(BOT_SWEET, d) * sweetK(p, h.kind, h.a, h) / OTHER_SWEET_K), undefined, takeSkill(p.slot, h.kind));   // v5.1: bot sweet chance BOT_SWEET
   }
 }
 
@@ -2369,7 +2495,7 @@ function fitRoster(fill = true) {
   metaChanged();
 }
 function guestName(id) { const g = gInfo.get(id); return (g && g.name) || 'Player'; }
-function slotName(i) { if (tour && tourSlot && tourNm[i]) return tourNm[i]; const r = roster[i]; return r === 'H' ? myName : r ? guestName(r) : 'BOT'; }
+function slotName(i) { if (tour && tourSlot && tourNm[i]) return tourNm[i]; const r = roster[i]; return r === 'H' ? myName : r ? guestName(r) : botName(); }
 function slotChar(i) { const r = roster[i]; return r === 'H' ? myChar : r ? cleanCh((gInfo.get(r) || {}).ch) : botCh[i]; }
 const isReady = r => !r || r === 'H' || (gInfo.get(r) || {}).rd === readyEp;
 const allReady = () => roster.every(isReady);
@@ -2424,11 +2550,12 @@ function hostSetup() {
     if (m.em && m.em[0] !== gi.em) { const first = gi.em === undefined; gi.em = m.em[0]; if (!first && slot >= 0) { showBub(slot, m.em[1] | 0); hostEmo[slot] = [++emoN, m.em[1] | 0]; } }
     gi.rm = m.rm;
     if (slot < 0 || S.ph === 'lobby') return;
-    if ((m.ka | 0) > (gi.ka | 0)) { gi.ka = m.ka | 0; armSkill(slot); }   // v5.3: the guest pressed its skill key
+    if ((m.ka | 0) > (gi.ka | 0)) { gi.ka = m.ka | 0; armSkill(slot, m.km === undefined ? -1 : m.km | 0); }   // v5.3: the guest pressed its skill key
     if (m.ue && m.ue[0] > (gi.ue | 0)) {   // v6.1: the guest used Teleport / Second Wind on its own player
       gi.ue = m.ue[0]; const k = S.sk[slot];
-      if (k) { k.arm = 0; k.cd = skCd(k); }
-      const pp = S.players[slot];
+      if (k) { k.arm = 0; k.cd = skCd(k); k.m = -1; }
+      const pp = S.players[slot]; noteUse(slot, m.ue[1]);
+      if (pp) { if (m.ue[1] === 'tele') pp.tpHs = S.hs; if (m.ue[1] === 'link') pp.tl = LINK.n; grantMate(pp, m.ue[1]); }   // v13.0
       if (pp && m.ue[1] === 'wind') pp.sw2 = WIND.hits;   // v9.1: the host counts the guest's Second Wind hits too
       if (pp && m.p) { useFx(slot, m.ue[1], m.ue[2], m.p[0]); skillPop(m.ue[1]); if (m.ue[1] === 'tele') { S.slo = TELE.slowT; S.sloHs = S.hs; } S.ue = [++ueN, slot, m.ue[1], m.ue[2], m.p[0]]; }
     }
@@ -2438,6 +2565,7 @@ function hostSetup() {
     gi.raw = m.p; gi.tp = gclk - (gi.age !== undefined ? gi.age : (gi.ping || 0) / 2);   // v7.6: relay the newest real position + its host time
     if (!gi.buf.s.length || m.gt === undefined) { p.x = m.p[0]; p.y = m.p[1]; }
     [, , p.sw, p.run, p.air] = m.p; if (m.p[5] !== undefined) p.st = m.p[5]; p.shot = m.s || 'c';
+    { const L = linkOf(p); if (L && m.lk && m.lk[0] === L.id) L.d[slot >> 1] = +m.lk[1] || 0; }
     if (m.mid !== S.mid) return;
     if (m.hc > gi.hc) {
       gi.hc = m.hc; const h = m.h; if (!h) return;
@@ -2455,7 +2583,7 @@ function hostSetup() {
           if (pr.st && S.stats[pr.slot]) S.stats[pr.slot] = pr.st;
           const q = bhAt(+h.ht) || h; Object.assign(S.b, { x: q.x, y: q.y });
           twT0 = Math.min(gclk, +h.ht);
-          doHit(slot, h.k, h.x, h.y, h.r1, h.r2, h.a, h.d | 0, Math.min(200, +h.q || 0), undefined, +h.lx || 0, h.sk ? takeSkill(slot, h.k) : '');
+          linkSync(p, h, () => doHit(slot, h.k, h.x, h.y, h.r1, h.r2, h.a, h.d | 0, Math.min(200, +h.q || 0), undefined, +h.lx || 0, h.sk ? takeSkill(slot, h.k) : ''));
           twT0 = null; bAdvance(gclk);
         });
       } else if (S.ph === 'rally' && S.lh !== p.team && ownSide(p, h.x) && nearHistory(h.x, h.y)) {
@@ -2463,7 +2591,7 @@ function hostSetup() {
         // then moves it forward by half the ping to catch up with real time.
         twFix(() => {   // v7.6: the flight starts at the host-clock time the guest hit it, then runs up to now
           twT0 = claimT(gi, h);
-          doHit(slot, h.k, h.x, h.y, h.r1, h.r2, h.a, h.d | 0, Math.min(200, +h.q || 0), undefined, +h.lx || 0, h.sk ? takeSkill(slot, h.k) : '');
+          linkSync(p, h, () => doHit(slot, h.k, h.x, h.y, h.r1, h.r2, h.a, h.d | 0, Math.min(200, +h.q || 0), undefined, +h.lx || 0, h.sk ? takeSkill(slot, h.k) : ''));
           twT0 = null; bAdvance(gclk);
         });
       }
@@ -2513,16 +2641,16 @@ function hostSnapshot() {
     t: now, ph: S.ph, sv: S.sv, sc: S.sc, lh: S.lh, hs: S.hs, hx: S.hx, pt: S.pt, mid: S.mid, md: S.md, w: S.w, msg: S.msg, pw: S.pw,
     rc: S.rc, se: S.se, eo: S.players.map((_, i) => hostEmo[i] || 0),
     pg: roster.map(id => (gInfo.get(id) || {}).ping || 0),
-    b: [r(S.b.x), r(S.b.y), r(S.b.vx), r(S.b.vy), S.b.held, S.b.ns === undefined ? 0.5 : +S.b.ns.toFixed(5), +(S.b.k || DRAG).toFixed(3), S.b.g || G, S.b.th ? 1 : 0, S.b.ft ? 1 : 0], nf: S.nf || 0, nk: S.nk || '',
-    skm: S.skm, wn: S.win, bo: S.bo, gw: S.gw, sk: S.sk.map(k => k ? [k.i, k.cd, k.arm] : 0),
-    ue: S.ue || 0, w2: S.players.map(p => p.sw2 | 0),
+    b: [r(S.b.x), r(S.b.y), r(S.b.vx), r(S.b.vy), S.b.held, S.b.ns === undefined ? 0.5 : +S.b.ns.toFixed(5), +(S.b.k || DRAG).toFixed(3), S.b.g || G, S.b.th ? 1 : 0, S.b.ft ? 1 : 0, S.b.dp ? 1 : 0], nf: S.nf || 0, nk: S.nk || '',
+    skm: S.skm, wn: S.win, bo: S.bo, gw: S.gw, sk: S.sk.map(k => k ? [k.i, k.cd, k.arm, k.m >= 0 ? k.m : -1] : 0), lu: S.lu || [], lk: S.tk ? S.tk.map(L => L && L.on ? [L.id, r2d(L.base), r2d(L.d[0]), r2d(L.d[1])] : 0) : 0,
+    ue: S.ue || 0, w2: S.players.map(p => p.sw2 | 0), tl: S.players.map(p => p.tl | 0), gr: S.players.map(p => [p.gw | 0, p.gl | 0]),
     fk: S.fk && S.fk.f ? [S.fk.id, r(S.fk.x0), r(S.fk.y0), +S.fk.k.toFixed(3), S.fk.g, r(S.fk.rvx), r(S.fk.lx), S.fk.f.map(q => q ? [q.vx, q.vy, q.lx] : 0)] : 0,
     p: S.players.map(p => {   // v7.6: guests' newest real positions + the host time they were there (others draw them in step with the shuttle)
       const g = p.ctrl === 'net' ? gInfo.get(roster[p.slot]) : null, a = g && g.raw ? g.raw : null;
       return a ? [r(a[0]), r(a[1]), +(+a[2]).toFixed(2), +(+a[3]).toFixed(2), a[4], p.shot, Math.round(p.st), +g.tp.toFixed(1)]
                : [r(p.x), r(p.y), +p.sw.toFixed(2), +p.run.toFixed(2), p.air, p.shot, Math.round(p.st), +gclk.toFixed(1)];
     }),
-    gc: +gclk.toFixed(1), sg: S.seg && !S.b.held ? [S.seg.hs, S.seg.t0, S.seg.x, S.seg.y, S.seg.vx, S.seg.vy, S.seg.k, S.seg.g, S.seg.ns, S.seg.th, S.seg.ft] : 0
+    gc: +gclk.toFixed(1), sg: S.seg && !S.b.held ? [S.seg.hs, S.seg.t0, S.seg.x, S.seg.y, S.seg.vx, S.seg.vy, S.seg.k, S.seg.g, S.seg.ns, S.seg.th, S.seg.ft, S.seg.dp] : 0
   };
   // Room info (slots, names, ready) changes rarely: send it for a short time after a change, and once a second.
   if (now < metaUntil || now - metaAt > 1000) { m.mt = hostMeta(); metaAt = now; }
@@ -2587,7 +2715,7 @@ function onSnapshot(m) {
   S.skm = m.skm | 0; S.win = m.wn || WIN; S.bo = m.bo || 1; S.gw = m.gw || [0, 0];
   if (m.sk) {   // skills from the host; my own skill stays as I see it for a moment after I pressed it or fired it (the host may not know yet)
     const mine = S.sk[mySlot];
-    S.sk = m.sk.map(a => a ? { i: a[0], cd: a[1], arm: a[2] } : null);
+    S.sk = m.sk.map(a => a ? { i: a[0], cd: a[1], arm: a[2], m: a[3] === undefined ? -1 : a[3] } : null); S.lu = m.lu || [];
     if (mine && performance.now() < G2.skHold) S.sk[mySlot] = mine;
   }
   if (m.fk && m.fk[0] !== G2.fkId) {   // a Fake Shot by another player (my own is already set up)
@@ -2597,7 +2725,7 @@ function onSnapshot(m) {
   if (m.st) { S.stats = m.st.map(a => ({ sm: a[0], wn: a[1], er: a[2], sw: a[3] })); S.lr = m.lr | 0; G2.rv = m.rv; }
   if (m.mid !== G2.mid) {
     G2.mid = m.mid; G2.hc = 0; G2.fkId = -1;
-    const me = S.players[mySlot]; if (me) { me.st = 100; me.sw2 = 0; me.boost = 0; }   // v11.0: a new match starts fresh on the guest too
+    const me = S.players[mySlot]; if (me) { me.st = 100; me.sw2 = 0; me.boost = 0; me.tl = 0; me.tpHs = -1; me.mr = 0; } S.tk = null; G2.gr = null;   // v11.0: a new match starts fresh on the guest too
   }
   if (m.pt !== G2.pt) { G2.pt = m.pt; const me = S.players[mySlot]; if (me) { me.x = servePos(mySlot); me.y = FLOOR; me.vy = 0; } }
   m.p.forEach((a, i) => {
@@ -2614,7 +2742,7 @@ function onSnapshot(m) {
     G2.eo[i] = n;
   });
   if (m.sg !== undefined) {   // v7.6 time-warp: the host sends the current flight; I run the same flight on my own clock
-    if (m.b[4]) { if (!S.b.held) { S.b.held = 1; S.b.vx = S.b.vy = 0; S.seg = null; S.bh = []; } S.b.th = 0; S.b.ft = 0; }
+    if (m.b[4]) { if (!S.b.held) { S.b.held = 1; S.b.vx = S.b.vy = 0; S.seg = null; S.bh = []; } S.b.th = 0; S.b.ft = 0; S.b.dp = 0; }
     else if (m.sg && (!predicting || m.sg[0] >= G2.expectHs)) {
       const c = S.seg, a = m.sg;
       const same = c && c.hs === a[0] && Math.abs(c.t0 - a[1]) < 0.5 && Math.abs(c.x - a[2]) < 0.6 && Math.abs(c.y - a[3]) < 0.6 && Math.abs(c.vx - a[4]) < 0.6;
@@ -2627,7 +2755,7 @@ function onSnapshot(m) {
     const ahead = Math.max(0, Math.min(0.25, G2.age / 1000));
     if (!m.b[4] && m.ph === 'rally') for (let t = 0; t < ahead; t += 1 / 120) { stepB(tb, 1 / 120); if (tb.y >= FLOOR - 3) { tb.y = FLOOR - 3; break; } }   // never push it into the floor
     S.b.held = m.b[4];
-    tb.ev = null; S.b.th = m.b[8] | 0; S.b.ft = m.b[9] | 0;
+    tb.ev = null; S.b.th = m.b[8] | 0; S.b.ft = m.b[9] | 0; S.b.dp = m.b[10] | 0;
     const dist = Math.hypot(tb.x - S.b.x, tb.y - S.b.y);
     // Different sides of the net, both low: never slide through the net, jump straight to the host's shuttle.
     const across = (tb.x - NETX) * (S.b.x - NETX) < 0 && Math.min(tb.y, S.b.y) > NET_TOP - NETP.R;
@@ -2637,6 +2765,13 @@ function onSnapshot(m) {
     }
     else { S.b.tx = tb.x; S.b.ty = tb.y; S.b.vx = tb.vx; S.b.vy = tb.vy; S.b.ns = tb.ns; S.b.k = tb.k; S.b.g = tb.g; }
   }
+  if (m.tl) S.players.forEach((p, i) => { if (i !== mySlot) p.tl = m.tl[i] | 0; });
+  if (m.gr && m.gr[mySlot]) {   // v13.0: my partner's Second Wind / Team Link gave me something (counters, so a lost message does not matter)
+    const g = m.gr[mySlot], me = S.players[mySlot];
+    if (G2.gr && me) { if (g[0] > G2.gr[0]) me.boost = WIND.t; if (g[1] > G2.gr[1]) me.tl = LINK.n; }
+    G2.gr = g;
+  }
+  linkRead(m.lk);
   if (m.w2) S.players.forEach((p, i) => { if (i !== mySlot) p.sw2 = m.w2[i] | 0; });
   if (m.ue && m.ue[0] !== G2.ueN) { if (G2.ueN !== undefined && m.ue[1] !== mySlot) { useFx(m.ue[1], m.ue[2], m.ue[3], m.ue[4]); skillPop(m.ue[2]); if (m.ue[2] === 'tele') { S.slo = TELE.slowT; S.sloHs = S.hs; } } G2.ueN = m.ue[0]; }
   if (m.hx && m.hx[0] !== G2.hx) { if (G2.hx !== undefined && m.hx[1] !== mySlot) { const a = m.hx; fxAt(S.seg && S.seg.hs === m.hs ? S.seg.t0 : 0, () => hitFx(a[2], a[3], a[4], a[5])); if (a[6]) skillPop(a[6]); } G2.hx = m.hx[0]; }   // hit ring + sound for other players' hits
@@ -2649,8 +2784,9 @@ function guestMsg() {
   const me = S.players[mySlot], now = performance.now();
   if (G2.h) G2.h.ha = Math.round(now - G2.hAt);   // v7.6: ms between my hit and this message
   const m = { e: G2.last ? G2.last.t : 0, eh: Math.round(now - G2.lastAt), gt: now, mid: S.mid, hc: G2.hc, h: G2.h,
-    w: [G2.ws, G2.want], r: G2.ready, em: G2.em || [0, 0], rm: G2.rm, ka: G2.ka, ue: G2.ue,
+    w: [G2.ws, G2.want], r: G2.ready, em: G2.em || [0, 0], rm: G2.rm, ka: G2.ka, km: G2.km, ue: G2.ue,
     p: me ? [Math.round(me.x), Math.round(me.y), +me.sw.toFixed(2), +me.run.toFixed(2), me.air, Math.round(me.st)] : null, s: me ? me.shot : 'c' };
+  const L = me && linkOf(me); if (L) m.lk = [L.id, r2d(L.d[mySlot >> 1])];   // v13.3: what I spent of the shared stamina
   if (now - G2.nAt > 1000) { m.n = myName; m.c = myChar; m.k = myTok; G2.nAt = now; }   // name + character: once a second is enough
   if (G2.sq) m.sq = G2.sq; if (G2.sa) m.sa = G2.sa; if (G2.ts) m.ts = G2.ts;   // v8.8 tournament: swap request, swap answer, take a bot place
   return m;
@@ -2670,7 +2806,7 @@ function update(dt) {
   const pressed = queue; queue = [];
   if (me && S.ph !== 'lobby' && S.ph !== 'over') for (const k of pressed) {
     if (k === 's') {   // skill: the guest asks the host and shows it ready right away
-      if (armSkill(mySlot) && mode === 'guest') { G2.ka++; G2.skHold = performance.now() + 900; }
+      if (armSkill(mySlot) && mode === 'guest') { G2.ka++; const k0 = S.sk[mySlot]; G2.km = k0.arm && k0.m >= 0 ? k0.m : -1; G2.skHold = performance.now() + 900; }
       continue;
     }
     bufKey(me, k);
@@ -2693,6 +2829,7 @@ function update(dt) {
     else if (p.ctrl === 'feeder') (tutOn() ? tutFeed : feeder)(p, dt);
     else if (mode === 'host') { const q = bufSample((gInfo.get(roster[p.slot]) || {}).buf); if (q) { p.x = q.x; p.y = q.y; if (q.e) [p.sw, p.run, p.air] = q.e; } }   // guest: smooth (swing in step with the position)
   }
+  linkTick();
   if (S.ph === 'serve') placeHeld();
   else if (S.ph === 'rally') {
     if (mode === 'host' && S.seg) bAdvance(gclk);   // v7.6: fixed steps on the host clock (guests run the very same steps)
@@ -2715,7 +2852,7 @@ function update(dt) {
   } else if (S.ph === 'fin') {   // v9.1: the match is won; the game keeps running a moment (winners cheer), then the end menu
     S.timer -= dt; if (S.timer <= 0) { S.ph = 'over'; S.timer = 0; }
   } else if (S.ph === 'game') {   // v5.4: break between games of a best-of-3 match; the winner of the game serves first
-    S.timer -= dt; if (S.timer <= 0) { S.sc = [0, 0]; S.sv = serverFor(team(S.sv), S.sc, S.md); for (const p of S.players) p.st = 100; resetPoint(); }
+    S.timer -= dt; if (S.timer <= 0) { S.sc = [0, 0]; S.sv = serverFor(team(S.sv), S.sc, S.md); for (const p of S.players) p.st = Math.max(100, p.st); resetPoint(); }
   }
   if (mode === 'host') {
     for (const [id, gi] of gInfo) if (gi.at && performance.now() - gi.at > 10000) { Net.guests.delete(id); Net.onLeave(id); }
@@ -2755,13 +2892,14 @@ function guestUpdate(dt, me) {
     if (h) {  // hit locally right away, then tell the host
       const lx = +lagExtra().toFixed(3);
       const sk = takeSkill(mySlot, h.kind); if (sk) G2.skHold = performance.now() + 900;
-      G2.hc++; G2.hAt = performance.now(); G2.h = { ht: +hostNow().toFixed(2), k: h.kind, x: r2d(h.x), y: r2d(h.y), r1: h.r1, r2: h.r2, a: h.a, d: h.ad, q: h.q, lx, sk };
+      G2.hc++; G2.hAt = performance.now(); G2.h = { ht: +hostNow().toFixed(2), k: h.kind, x: r2d(h.x), y: r2d(h.y), r1: h.r1, r2: h.r2, a: h.a, d: h.ad, q: h.q, lx, sk, mr: me.mr | 0, tl: [me.tl | 0, G2.gr ? G2.gr[1] : 0] };
       G2.expectHs = S.hs + 1; G2.expectAt = performance.now();
       G2.lock = { pt: G2.pt, mid: S.mid, hs: S.hs + 1 };
       doHit(mySlot, h.kind, G2.h.x, G2.h.y, h.r1, h.r2, h.a, h.ad, h.q, undefined, lx, sk);
       if (sk === 'fake') G2.fkId = S.fk.id;   // my own fakes are already set up
     }
   }
+  linkTick();
   for (const p of S.players) if (p.slot !== mySlot) { const q = bufSample(p.buf, p.buf && p.buf.s.length && p.buf.s[0].e ? gclk : undefined); if (q) { p.x = q.x; p.y = q.y; if (q.e) [p.sw, p.run, p.air] = q.e; } }   // other players: smooth
   if (S.b.held) { const sp = S.players[S.sv]; if (sp) { S.b.x = sp.x + sp.f * 22; S.b.y = sp.y - 70; } }
   else if (S.seg && G2.last && G2.last.sg !== undefined) { bAdvance(hostNow()); S.b.ev = null; }   // v7.6: same flight as the host, on the host clock
@@ -3596,21 +3734,22 @@ function drawTrail(b, dt, trail = mainTrail, fake = false) {   // fake: trail of
   const sp = Math.hypot(b.vx, b.vy), fast = sp > 650;
   if (!fake && jsTrail > 0) jsTrail -= dt;
   const js = jsT > 0 && fast;   // sweet-spot jump smash: longer, brighter, clear-white trail
+  const dp = b.dp && !fake;   // v13.0 Deep Press: warm trail
   const n = trail.length, L = [], Rr = [];
   for (let i = 0; i < n; i++) {
     const a = trail[Math.max(0, i - 1)], c = trail[Math.min(n - 1, i + 1)];
     let nx = -(c.y - a.y), ny = c.x - a.x; const d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d;
-    const w = (js ? 4.9 : fast ? 4.5 : 3.75) * (i / (n - 1));   // v4.3: 25% thinner to match the smaller shuttle (Khoi)
+    const w = (js || dp ? 4.9 : fast ? 4.5 : 3.75) * (i / (n - 1));   // v4.3: 25% thinner to match the smaller shuttle (Khoi)
     L.push([trail[i].x + nx * w, trail[i].y + ny * w]); Rr.push([trail[i].x - nx * w, trail[i].y - ny * w]);
   }
   const t0 = trail[0], g = ctx.createLinearGradient(t0.x, t0.y, b.x, b.y);
-  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, js ? 'rgba(235,250,255,0.5)' : fast ? 'rgba(255,250,215,0.5)' : 'rgba(255,255,255,0.45)');
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, dp ? 'rgba(255,138,92,0.85)' : js ? 'rgba(235,250,255,0.5)' : fast ? 'rgba(255,250,215,0.5)' : 'rgba(255,255,255,0.45)');
   ctx.fillStyle = g; ctx.beginPath();
   L.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
   for (let i = n - 1; i >= 0; i--) ctx.lineTo(Rr[i][0], Rr[i][1]);
   ctx.closePath(); ctx.fill();
-  if (fast) {   // soft outer glow on smashes
-    ctx.globalAlpha = js ? 0.16 : 0.13; ctx.lineCap = 'round'; ctx.strokeStyle = js ? '#e6f7ff' : '#fff6c8'; ctx.lineWidth = js ? 12 : 9.75;   // v4.3 (-25%), v3.2: smaller, more see-through glow
+  if (fast || dp) {   // soft outer glow on smashes
+    ctx.globalAlpha = dp ? 0.3 : js ? 0.16 : 0.13; ctx.lineCap = 'round'; ctx.strokeStyle = dp ? '#ff8a5c' : js ? '#e6f7ff' : '#fff6c8'; ctx.lineWidth = js ? 12 : 9.75;   // v4.3 (-25%), v3.2: smaller, more see-through glow
     ctx.beginPath(); ctx.moveTo(trail[Math.floor(n / 2)].x, trail[Math.floor(n / 2)].y); ctx.lineTo(b.x, b.y); ctx.stroke();
     ctx.globalAlpha = 1; ctx.lineCap = 'butt';
   }
@@ -3817,7 +3956,8 @@ function drawRings(dt) {   // light ring when the shuttle is hit
 }
 const HUD = '"Barlow Condensed",sans-serif';
 function staLook(p) {   // stamina bar: lit segments (of 12), color, blinking when almost empty
-  const v = Math.max(0, Math.min(1, p.st / 100));
+  const L = linkOf(p), v = Math.max(0, Math.min(1, p.st / (L ? LINK.max : 100)));   // v13.3: linked partners show the same shared bar in pink
+  if (L) return { on: Math.ceil(v * 12 - 0.001), col: '#ff9bd2', flash: v < 0.15 && performance.now() % 600 < 300 };
   return { on: Math.ceil(v * 12 - 0.001), col: v > 0.5 ? '#f5a04a' : v > 0.25 ? '#d8b999' : '#d9473f', flash: v < 0.25 && performance.now() % 600 < 300 };
 }
 function staBars(team, side, x0, y0, w, h) {   // v5.5: names + skewed stamina segments inside one side of the score bug
@@ -3837,6 +3977,7 @@ function staBars(team, side, x0, y0, w, h) {   // v5.5: names + skewed stamina s
       ctx.fillStyle = i < on ? (flash ? '#ff7a6e' : col) : '#f6f2e21c';
       ctx.beginPath(); ctx.moveTo(x + 2, by); ctx.lineTo(x + sw + 2, by); ctx.lineTo(x + sw, by + bh); ctx.lineTo(x, by + bh); ctx.closePath(); ctx.fill();
     }
+    if (r && linkOf(p)) { const x = side ? x0 + 9 : x0 + w - 7; ctx.strokeStyle = '#ff9bd2'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 4 * (side ? -1 : 1), by - rh + bh / 2); ctx.lineTo(x, by - rh + bh / 2); ctx.lineTo(x, by + bh / 2); ctx.lineTo(x - 4 * (side ? -1 : 1), by + bh / 2); ctx.stroke(); }   // v13.3: the two bars are tied together
   });
 }
 const tw = new Map();
@@ -4001,22 +4142,46 @@ function drawPill(k, sk, st, pulse) {
   ctx.font = '700 12px ' + HUD; ctx.fillStyle = k.arm ? sk.col : '#9a917f'; ctx.fillText(st, x0 + 44, y0 + 33);
   ctx.font = '700 15px ' + HUD;
 }
+// v13.6 (Khoi picked A): hits left = arcs on the floor around the front of the feet, used up from left to right. Bright = safe hit, thin = normal hit, faint = used
+function hitArcs(p, left, n, safe, col, hot, r) {
+  const x = sx(p.x), y = zy(FLOOR + 3), rx = r * VIEW_Z, ry = rx * 0.27, gap = 0.16, w = Math.PI * 1.04 / n;
+  ctx.save(); ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const s = Math.PI * 1.02 - w * (i + 1) + gap / 2, e = s + w - gap;
+    const arc = (c, lw, a) => { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, s, e); ctx.stroke(); };
+    if (i < n - left) arc('#ffffff', 2, 0.16);
+    else if (i < safe) { arc(col, 9, 0.28); arc(col, 4.5, 1); arc(hot, 1.5, 1); }
+    else arc(col, 3, 0.8);
+  }
+  ctx.restore();
+}
 function drawSkills() {
   const now = performance.now() / 1000, pulse = 0.5 + 0.5 * Math.sin(now * 9);
+  for (let t = 0; t < 2 && S.tk; t++) if (S.tk[t] && S.tk[t].on && S.players[t + 2]) {   // v13.3: the string between linked partners
+    const [a, b] = linkPair(t), y0 = zy(a.y - 62), y1 = zy(b.y - 62), mx = (sx(a.x) + sx(b.x)) / 2, my = Math.max(y0, y1) + 14 + 4 * Math.sin(now * 3);
+    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#ff9bd2';
+    for (const [w, o] of [[7, 0.16], [2, 0.6 + 0.2 * pulse]]) { ctx.globalAlpha = o; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx(a.x), y0); ctx.quadraticCurveTo(mx, my, sx(b.x), y1); ctx.stroke(); }
+    ctx.restore();
+  }
   for (const p of S.players) {
-    if (p.sw2 > 0) {   // v9.1 Second Wind: bigger racket circle + one pip per hit left
+    if (p.sw2 > 0) {   // v9.1 Second Wind: bigger racket circle + one floor arc per hit left
       const c = contact(p), x = sx(c.x), y = zy(c.y), r = REACH * WIND.reach * VIEW_Z * 0.55;
       ctx.save(); ctx.globalAlpha = 0.35 + 0.2 * pulse; ctx.strokeStyle = '#6fe08a'; ctx.lineWidth = 3;
       drawGlow(glowPic('wind', r, r, 12, '#6fe08a', 3, () => { ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); }), x, y);
       ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore();
-      ctx.fillStyle = '#6fe08a';
-      for (let i = 0; i < p.sw2; i++) { ctx.beginPath(); ctx.arc(sx(p.x) + (i - (p.sw2 - 1) / 2) * 12, zy(p.y + 12), 4, 0, 7); ctx.fill(); }
+      hitArcs(p, p.sw2, WIND.hits, WIND.hits, '#6fe08a', '#f0fff4', linkOf(p) ? 64 : 46);   // outside the Team Link arcs when both are on
     }
+    const hint = teleOn(p) && S.ph === 'rally' ? '#4fc3ff' : mirrorOn(p) ? '#8ff0e0' : '';   // v13.0: bigger sweet spot on the next hit (Teleport, Mirror)
+    if (hint && !(p.sw2 > 0)) {
+      const c = contact(p), x = sx(c.x), y = zy(c.y), r = REACH * VIEW_Z * 0.45;
+      ctx.save(); ctx.globalAlpha = 0.35 + 0.25 * pulse; ctx.strokeStyle = hint; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore();
+    }
+    if (linkOf(p)) hitArcs(p, p.tl, LINK.n, LINK.safe, '#ff9bd2', '#fff0f8', 46);
     if (p.thHit > 0) { p.thHit -= 1 / 60; ctx.save(); ctx.globalAlpha = Math.min(1, p.thHit * 2); ctx.textAlign = 'center'; ctx.font = '800 italic 18px ' + HUD; ctx.lineWidth = 4; ctx.strokeStyle = '#1d1c22';
-      const y = zy(p.y - 150) - (0.9 - p.thHit) * 30; ctx.strokeText('-' + THUNDER.retSt + ' STAMINA', sx(p.x), y); ctx.fillStyle = '#ffd84d'; ctx.fillText('-' + THUNDER.retSt + ' STAMINA', sx(p.x), y); ctx.restore(); }
+      const y = zy(p.y - 150) - (0.9 - p.thHit) * 30; ctx.strokeText((p.thN < 0 ? 'SHARED' : '-' + (p.thN || THUNDER.retSt)) + ' STAMINA', sx(p.x), y); ctx.fillStyle = p.thC || '#ffd84d'; ctx.fillText((p.thN < 0 ? 'SHARED' : '-' + (p.thN || THUNDER.retSt)) + ' STAMINA', sx(p.x), y); ctx.restore(); }
     const k = S.sk[p.slot]; if (!k) continue;
     const sk = SKILLS[k.i];
-    if (k.arm) { if (armSeen[p.slot] === undefined) armSeen[p.slot] = now; drawArmFx(sx(p.x), zy(p.y), sk.col, now, now - armSeen[p.slot]); }
+    if (k.arm) { if (armSeen[p.slot] === undefined) armSeen[p.slot] = now; drawArmFx(sx(p.x), zy(p.y), k.m >= 0 ? SKILLS[k.m].col : sk.col, now, now - armSeen[p.slot]); }
     else delete armSeen[p.slot];
     // v9.5 (Khoi picked C): the name tag border takes the skill color: glows when ready, dim with a thin recharge bar while recharging
     ctx.font = '700 15px ' + HUD;
@@ -4035,7 +4200,8 @@ function drawSkills() {
     }
   }
   const k = S.sk[mySlot]; if (!k || mode === 'none') return;
-  const sk = SKILLS[k.i], st = k.arm ? (sk.id === 'thunder' ? 'ARMED · SMASH TO FIRE' : sk.id === 'feather' ? 'ARMED · DROP TO FIRE' : 'ARMED · NEXT SHOT') : k.cd ? 'RECHARGING · ' + k.cd + (k.cd > 1 ? ' POINTS' : ' POINT') : 'READY · PRESS ' + (lastTouch ? 'SKILL' : 'S') + (sk.id === 'tele' ? ' WHEN THE SHUTTLE IS ON YOUR SIDE' : '');
+  const sk = SKILLS[k.i], aid = skId(k), mm = sk.id === 'mirror' && !k.cd && !k.arm ? mirrorOf(mySlot) : -1;
+  const st = sk.id === 'mirror' && !k.cd && !k.arm ? (mm < 0 ? 'WAITING FOR A SKILL TO COPY' : 'COPY ' + SKILLS[mm].short + ' · PRESS ' + (lastTouch ? 'SKILL' : 'S')) : k.arm ? (k.m >= 0 ? SKILLS[k.m].short + ' ' : '') + (aid === 'thunder' ? 'ARMED · SMASH TO FIRE' : aid === 'feather' ? 'ARMED · DROP TO FIRE' : aid === 'press' ? 'ARMED · CLEAR TO FIRE' : 'ARMED · NEXT SHOT') : k.cd ? 'RECHARGING · ' + k.cd + (k.cd > 1 ? ' POINTS' : ' POINT') : 'READY · PRESS ' + (lastTouch ? 'SKILL' : 'S') + (sk.id === 'tele' ? ' WHEN THE SHUTTLE IS ON YOUR SIDE' : '');
   if (k.arm) drawPill(k, sk, st, pulse);
   else {   // v11.2: nothing moves here, so it is drawn once
     const z = scale * dpr, px = Math.floor((W / 2 - 260) * z), py = Math.floor((H - 54) * z);
@@ -4059,10 +4225,10 @@ function drawStar(q) {
 }
 function burst(x, y, c, n) { for (let i = 0; i < n; i++) fx.push({ x, y, vx: rnd(-220, 220), vy: rnd(-260, 40), l: rnd(0.3, 0.6), c }); }
 const isMe = p => p.slot === mySlot && mode !== 'none';
-function nameOf(slot) {   // player name for a slot ('BOT' for bots)
+function nameOf(slot) {   // player name for a slot (the level for bots)
   if (tour && tourSlot && mode === 'practice' && tourNm[slot]) return tourNm[slot];
-  if (mode === 'practice') return slot === mySlot ? myName : trOn() && TR.feed === 'm' ? 'MACHINE' : 'BOT';
-  if (mode === 'none') return 'BOT';
+  if (mode === 'practice') return slot === mySlot ? myName : trOn() && TR.feed === 'm' ? 'MACHINE' : botName();
+  if (mode === 'none') return botName();
   if (mode === 'host') return slotName(slot);
   const mt = G2.meta; return mt && mt.nm && mt.nm[slot] ? mt.nm[slot] : 'P' + (slot + 1);
 }
@@ -4421,6 +4587,8 @@ function sfx(k) {
   // v5.3 skills: 'arm' = skill ready (rising blip), 'thunder' = electric crack + low boom, 'fake' = quick airy whoosh with a wobble
   if (k === 'arm') { tone(t, 'triangle', 500, 1300, 0.07, 0.01, 0.16); tone(t + 0.07, 'sine', 900, 1800, 0.05, 0.01, 0.12); return; }
   if (k === 'thunder') { if (noiseBuf) { noise(t, 0.25, 'highpass', 2500, 0.7, 0.2, 0.002, 0.22); noise(t + 0.02, 0.4, 'lowpass', 300, 0.8, 0.25, 0.01, 0.38); } tone(t, 'sawtooth', 160, 45, 0.08, 0.005, 0.35); return; }
+  if (k === 'press') { if (noiseBuf) noise(t, 0.4, 'bandpass', 700, 1.2, 0.16, 0.02, 0.36); tone(t, 'triangle', 220, 440, 0.07, 0.01, 0.3); return; }
+  if (k === 'link') { tone(t, 'sine', 660, 660, 0.06, 0.01, 0.16); tone(t + 0.09, 'sine', 990, 990, 0.06, 0.01, 0.22); return; }
   if (k === 'poof') { if (noiseBuf) noise(t, 0.22, 'bandpass', 1200, 1.2, 0.09, 0.005, 0.2); tone(t, 'sine', 520, 260, 0.03, 0.005, 0.14); return; }
   if (k === 'fake') { if (noiseBuf) noise(t, 0.3, 'bandpass', 1800, 2, 0.12, 0.03, 0.26); tone(t, 'sine', 700, 350, 0.05, 0.01, 0.2); tone(t + 0.05, 'sine', 760, 380, 0.04, 0.01, 0.2); return; }
   if (k === 'emo') {   // quick message: soft "pop"
@@ -4638,7 +4806,7 @@ function tourOnOver() {   // the match just ended: save the result once
 function trainLoad() {
   let o = {}; try { o = JSON.parse(localStorage.getItem('laczTrain') || '{}') || {}; } catch (_) {}
   return { feed: o.feed === 'b' ? 'b' : 'm', shot: ['x', 'c', 's', 'd'].includes(o.shot) ? o.shot : 'x', spd: [0, 1, 2].includes(o.spd) ? o.spd : 1,
-    sk: o.sk >= -1 && o.sk < SKILLS.length ? o.sk : 0, cd: o.cd !== false, inf: !!o.inf, slow: false, mk: o.mk !== false,
+    sk: o.sk >= -1 && o.sk < SKILLS.length && !(SKILLS[o.sk] || {}).dbl ? o.sk : 0, cd: o.cd !== false, inf: !!o.inf, slow: false, mk: o.mk !== false,
     st: { h: 0, sw: 0, wn: 0, er: 0, ms: 0 } };
 }
 function trainSave() { try { const { feed, shot, spd, sk, cd, inf, mk } = TR; localStorage.setItem('laczTrain', JSON.stringify({ feed, shot, spd, sk, cd, inf, mk })); } catch (_) {} }
@@ -4671,7 +4839,7 @@ function startTraining() {
   show(null); paused = false; $('bResume').style.display = '';
 }
 $('bTrain').onclick = startTraining;
-$('trSkills').innerHTML = '<button data-trk="-1">Off</button>' + SKILLS.map((k, i) => '<button data-trk="' + i + '" style="--c:' + k.col + '">' + k.name + '</button>').join('');
+$('trSkills').innerHTML = '<button data-trk="-1">Off</button>' + SKILLS.map((k, i) => k.dbl ? '' : '<button data-trk="' + i + '" style="--c:' + k.col + '">' + k.name + '</button>').join('');
 for (const b of document.querySelectorAll('[data-trf]')) b.onclick = () => {
   if (!trOn()) return; TR.feed = b.dataset.trf; TR.off = false; trainSave(); trainUI();
   S.players[1].ctrl = TR.feed === 'm' ? 'feeder' : 'bot'; S.sv = TR.feed === 'm' ? 1 : 0; resetPoint();
@@ -4880,7 +5048,7 @@ function seatEl(tl, i, host, me, mine, bubs) {
   const im = document.createElement('img'); im.src = SEAT_ART[cs] || SEAT_ART[0]; im.alt = ''; if (cs === 1) im.className = 'q'; el.appendChild(im);
   const d = document.createElement('div'); d.className = 'sn';
   const a = document.createElement('div'); a.className = 'n'; a.textContent = w ? tl.nm[i] + (w === me ? ' (you)' : '') : 'BOT · ' + tl.nm[i]; d.appendChild(a);
-  const b = document.createElement('div'); b.className = 'c'; b.textContent = CHARS[cs].short + (w === 'H' ? ' · host' : !w ? ' · ' + ['Easy', 'Medium', 'Hard', 'Pro'][diff] : ''); d.appendChild(b);
+  const b = document.createElement('div'); b.className = 'c'; b.textContent = CHARS[cs].short + (w === 'H' ? ' · host' : !w ? ' · ' + LEVELS[diff] : ''); d.appendChild(b);
   el.appendChild(d);
   const asked = tl.sw.find(x => x[1] === i && x[2] === me);
   if (!w) { if (host || (!tl.lk && mine !== -2)) { const s = document.createElement('span'); s.className = 'sit'; s.textContent = host && tSel >= 0 ? 'MOVE HERE' : 'SIT HERE'; el.appendChild(s); } }
@@ -5069,7 +5237,7 @@ function setSkillMode(v) {
     const sp = document.createElement('span'); sp.textContent = ' ' + k.info; t.append(bb, sp); r.appendChild(t); sl.appendChild(r);
   }
   const n = document.createElement('div'); n.className = 'skn help';
-  n.textContent = 'With skills on, each player gets one skill at random. Press S (or the Skill button) to use it: most skills fire on your next fitting shot, Second Wind fires at once, and Teleport fires at once while the shuttle is coming on your side. After that it comes back in ' + SKILL_CD + ' points (Teleport: 4).';
+  n.textContent = 'With skills on, each player gets one skill at random. Press S (or the Skill button) to use it: most skills fire on your next fitting shot, Second Wind and Team Link fire at once, and Teleport fires at once while the shuttle is coming on your side. After that it comes back in ' + SKILL_CD + ' points (Teleport and Mirror: 4). Team Link and Mirror only appear in 2v2.';
   sl.appendChild(n);
   if (mode === 'host' && S && S.ph === 'lobby') { S.skm = skillMode; metaChanged(); renderRoom(true); }
 }
@@ -5133,7 +5301,7 @@ $('bHelp').onclick = e => {
   const t = document.documentElement.classList.contains('touch');   // aim keys: your side is always the left one, or it changes with the match
   $('aimF').textContent = viewLeft ? (t ? '▶' : 'D') : (t ? '◀ ▶' : 'A D'); $('aimB').textContent = viewLeft ? (t ? '◀' : 'A') : (t ? '◀ ▶' : 'A D');
 };
-const SK_TIP = { thunder: 'Much faster smash', fake: '3 shuttles, only 1 is real', tele: 'Blink to the shuttle', wind: 'Full stamina and speed', feather: 'Perfect net drop' };
+const SK_TIP = { thunder: 'Much faster smash', fake: '3 shuttles, only 1 is real', tele: 'Blink to the shuttle', wind: 'Full stamina and speed', feather: 'Perfect net drop', press: 'Fast clear to the back line', link: '2v2: shared stamina, safe hits', mirror: '2v2: copy the last skill used' };
 $('helpSk').innerHTML = SKILLS.map(k => '<div style="--c:' + k.col + '"><b>' + k.name + '</b><span>' + (SK_TIP[k.id] || '') + '</span></div>').join('');
 addEventListener('keydown', e => {   // Esc closes Controls / Settings
   if (e.key !== 'Escape' || !['setPanel', 'helpPanel'].some(d => $(d).classList.contains('show'))) return;
@@ -5332,7 +5500,7 @@ function renderRoom(force) {
     const cs = cleanCh(ch[i]);
     const im = document.createElement('img'); im.src = CH_ART[cs] || CH_ART[0]; im.alt = ''; if (c === 1) im.style.transform = 'scaleX(-1)'; el.appendChild(im);
     const d0 = document.createElement('div'); d0.className = 'pos'; d0.textContent = pos + (r === 'H' ? ' · Host' : ''); el.appendChild(d0);
-    const d1 = document.createElement('div'); d1.className = 'pnm'; d1.textContent = bot ? 'Bot' : (nm[i] || 'Player') + (me ? ' (you)' : ''); el.appendChild(d1);
+    const d1 = document.createElement('div'); d1.className = 'pnm'; d1.textContent = bot ? LEVELS[diff] : (nm[i] || 'Player') + (me ? ' (you)' : ''); el.appendChild(d1);
     const d2 = document.createElement('div'); d2.className = 'pch'; d2.textContent = CHARS[cs].short + (bot ? ' · Bot' : ''); el.appendChild(d2);
     if (r && r !== 'H') { const bd = document.createElement('span'); bd.className = 'bdg ' + (rd[i] ? 'ok' : 'no'); bd.textContent = rd[i] ? 'Ready ✓' : 'Not ready'; el.appendChild(bd); }
     else if (r === 'H') { const bd = document.createElement('span'); bd.className = 'bdg hostb'; bd.textContent = 'Host'; el.appendChild(bd); }
