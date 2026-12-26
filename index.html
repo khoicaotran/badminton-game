@@ -36,7 +36,7 @@ canvas{display:block;border-radius:6px;touch-action:none;box-shadow:0 0 0 1px #f
    in the bottom corners: same buttons, smaller and see-through so the players behind them stay visible. */
 .touch.land .pad{position:fixed;bottom:0;z-index:5;width:min(25vw,200px);gap:7px;padding:8px;align-content:end;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .touch.land #padL{left:max(0px,env(safe-area-inset-left))}.touch.land #padR{right:max(0px,env(safe-area-inset-right))}
-.touch.land .pad button{opacity:.5}.touch.land .pad button.on,.touch.land .pad button:active{opacity:.85}
+.touch.land .pad button{opacity:.4}.touch.land .pad button.on,.touch.land .pad button:active{opacity:.85}
 .touch.land #padL button{min-height:min(19vh,74px);font-size:22px}
 .touch.land #padL #bW{min-height:min(13vh,52px);font-size:17px}
 .touch.land #padR button{min-height:min(16vh,62px)}
@@ -223,7 +223,7 @@ input{background:#1a191e;border:1px solid var(--line);border-radius:10px;padding
 .pc.open:hover{border-color:var(--acc);color:var(--ink)}
 .pc .kick{top:10px;right:10px}
 .pc .sbub{right:12px;top:auto;bottom:44px}
-.lbottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lbottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;bottom:-14px;z-index:4;margin:0 -14px -14px;padding:10px 14px 14px;background:linear-gradient(#0f0e1200,#0f0e12f2 14px)}   /* v14.1: stays on the screen when the lobby is taller */
 .lbottom .st{flex:1;min-width:120px;margin:0;text-align:right}
 .tseg button{padding:7px 6px;font-size:14px}
 .tlob{display:none;grid-template-columns:1fr 260px;gap:16px;align-items:start}
@@ -280,7 +280,7 @@ input{background:#1a191e;border:1px solid var(--line);border-radius:10px;padding
  .tlob{grid-template-columns:1fr 300px;gap:10px}.tlob .lside{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tlob .lside .lblt{margin-bottom:3px}#bTNormal{min-height:32px;padding:4px 8px;font-size:13px}
  #nextUp{top:50px;font-size:12px}
 }
-@media (max-width:760px){ .tlob{grid-template-columns:1fr} }
+@media (max-width:760px) and (min-height:441px){ .tlob{grid-template-columns:1fr} }
 @media (max-height:620px){
  .home,.lobby{gap:10px}
  .hlogo{width:54px}.htitle h1{font-size:36px}.hsub{display:none}
@@ -304,7 +304,7 @@ input{background:#1a191e;border:1px solid var(--line);border-radius:10px;padding
  .pc{height:84px;padding:10px 10px 10px 76px}.pc img{height:120px;bottom:-28px}.pc .pnm{font-size:18px}.th{font-size:14px}.tcol{gap:6px}
  .lobby .code{font-size:30px}.lobby{gap:6px}#hostTour .skh,#roomHow{display:none}.lside{gap:5px}.lside .sbox{padding:5px 10px}.lside .seg button{padding:5px 6px;font-size:13px}.lbottom .btn{min-height:36px;padding:6px 12px}
 }
-@media (max-width:760px){
+@media (max-width:760px) and (min-height:441px){
  .hbar{flex-wrap:wrap;gap:8px}.htitle h1{font-size:min(30px,8vw);white-space:nowrap}.hbar .pillb{padding:5px 10px;font-size:13px}
  .cards,.strip,.lmain{grid-template-columns:1fr}.teams{grid-template-columns:1fr 40px 1fr}.vs{font-size:28px}
  .mcard{min-height:200px}.mp{display:none}.hsub{display:none}
@@ -626,10 +626,16 @@ html.training #trainPanel{display:block}
 .o1{gap:0;width:max-content;max-width:none;padding:3px;border-radius:10px;background:#141317;margin-top:4px}
 .o1 .chip{border:0;background:none;border-radius:8px;padding:9px 18px;font-size:17px}.o1 .chip.sel{background:var(--ink);color:#1d1c22}
 .o2{display:grid;grid-template-columns:1fr 1fr;width:156px;max-width:none;margin-top:10px}.o2 .chip{border-radius:9px;padding:9px 4px}
-@media (max-width:760px){.o2{width:180px;margin-bottom:6px}}
+@media (max-width:760px) and (min-height:441px){.o2{width:180px;margin-bottom:6px}}
 @media (min-width:761px) and (max-width:1000px) and (min-height:900px){.cards{grid-template-columns:1fr 1fr}.mcard{min-height:310px}.mcard .mp{max-width:58%}}
 @media (max-width:1000px) and (max-aspect-ratio:1/1){.pc{padding:12px 8px 12px 62px}.pc img{height:118px;left:-16px;bottom:-14px}.pc .pnm{font-size:20px;white-space:normal;overflow-wrap:anywhere;max-height:42px}.pc.open{padding-left:14px}.pc .pos{letter-spacing:.8px}}
 @media (max-height:620px){.o1{margin-top:0}.o1 .chip{padding:6px 13px;font-size:14px}.o2{width:122px;margin-top:6px;gap:4px}.o2 .chip{padding:6px 3px;font-size:13px}}
+@media (max-width:760px) and (max-height:440px){   /* v14.1 */
+ .cards{gap:8px}.mcard{padding:8px 10px}.mh{font-size:19px}.hbar{gap:9px}.hbar .hright{gap:6px}.hbar .pillb{padding:5px 9px;font-size:12px}.htitle h1{font-size:23px;white-space:nowrap}
+ .strip{grid-template-columns:172px 1fr 172px}.chs{gap:6px;flex-wrap:nowrap}.chc{width:54px}.o2{width:112px}#inCode{width:92px;font-size:18px;letter-spacing:3px}#menu{padding:8px 14px}.chc b{font-size:10px;letter-spacing:.3px;left:4px;top:5px}
+ .lbottom{flex-wrap:nowrap;gap:6px}.lbottom .btn{font-size:15px;letter-spacing:.5px;padding:6px 10px;white-space:nowrap;flex:none}.lbottom .emoRow{flex-wrap:nowrap;gap:4px}.lbottom .emoRow button{font-size:13px;padding:4px 7px;white-space:nowrap}.lbottom .st{font-size:12px;line-height:1.2;min-width:0}
+ .lmain{grid-template-columns:1fr 250px;gap:10px}.teams{grid-template-columns:1fr 34px 1fr}.vs{font-size:26px}.tlob{grid-template-columns:1fr 286px}
+}
 </style>
 </head>
 <body>
@@ -897,7 +903,7 @@ const JDROP_FAST = 1.2, JCLEAR_FAST = 1.08, JDROP = { g: 1700, botWhiff: [0.24, 
 // v3.0: online, a smash flies longer by half the ping (max LAG_MAX s), because lag compensation pushes the shuttle ahead by about that much.
 // v10.7 (Khoi): ground smashes get this too (before: only jump smashes), and every online smash is also 3% slower. Offline play is unchanged.
 const LAG_MAX = 0.15, NET_SMASH = 0.97;
-const VERSION = '14.0';                       // shown small in the top-left corner of the game screen
+const VERSION = '14.2';                       // shown small in the top-left corner of the game screen
 const WIN = 11, CAP = 15;
 // v5.3 SKILLS. In skill mode every player gets one random skill when a match starts.
 // Press S (or the SKILL button) to get it ready; it fires on your next fitting shot. After it fires, it recharges for SKILL_CD points.
@@ -989,7 +995,7 @@ const WS_REGION = 'wnam';
 const WS_LOBBY_MS = 500;   // v10.3: in the lobby send at most 2 messages a second (the server's free plan counts messages); host alone sends nothing
 const SEND_HZ = 30;                            // network sends per second
 const STEP = 1 / 120;                          // physics step: the game always moves in steps of 1/120 s, so 60 Hz and 120 Hz screens play the same
-const INTERP_MS = 90;                          // other players are drawn at least this many ms in the past, between two received positions (smooth movement)
+const INTERP_MS = 50;                          // other players are drawn at least this many ms in the past, between two received positions (smooth movement)
 // v7.6 (online 2v2 lag fix): if messages arrive late or in bursts, the delay grows by itself (up to INTERP_MAX ms) so other players do not freeze.
 const INTERP_MAX = 330;
 const HOST_LOSS = 40;   // ms: see onSnapshot (host clock)
@@ -999,7 +1005,8 @@ const GRACE = { extra: 60, max: 250, near: 170 };
 const EMOTES = ['Nice!', 'GG', '\u{1F605}', 'One more!'];   // quick messages (keys 1-4)
 const LONG_RALLY = 12;                         // "LONG RALLY!" pops up at this many hits, then every 10 more
 const FUN_NAMES = ['Smash Cat', 'Net Ninja', 'Drop Queen', 'Alley King', 'Feather Fox', 'Jump Tiger', 'Lucky Lob', 'Rally Panda',
-  'Shuttle Boss', 'Night Owl', 'Cork Rocket', 'Silent Drop', 'Big Clear', 'Pho Smash', 'Banh Mi Lob', 'Racket Ronin'];
+  'Shuttle Boss', 'Night Owl', 'Cork Rocket', 'Silent Drop', 'Big Clear', 'Pho Smash', 'Banh Mi Lob', 'Racket Ronin',
+  'Court Comet', 'Tape Tickler', 'Lunge Lion', 'Backhand Bo', 'Turbo Turtle', 'Net Nomad', 'Rally Raven', 'Birdie Boss', 'Flick Falcon', 'Grip Gecko', 'Smash Sensei', 'Deuce Duke'];   // v14.1: 28 names, a full bracket has 16 seats
 // Bots, per difficulty [Easy, Medium, Hard, Pro]. v10.5: Pro runs like Hard; it is better because it reads and places shots better:
 // spd = run speed, react = seconds between decisions, err = position error, miss = timing error (0..1),
 // whiff = chance to miss the shuttle completely, xerr = extra shot error in px (more Out / Net shots).
@@ -1627,7 +1634,7 @@ function smoothJump(ox, oy) { bOff.x += ox - S.b.x; bOff.y += oy - S.b.y; }
 // instead of flying past it and jumping back. When I am the next hitter, the delay slides to 0 before the shuttle reaches me,
 // so I always hit the real shuttle. Hits, points and physics do not depend on the drawing.
 // =====================================================================
-const TW = { d: 0, max: 400, upMax: 0.6, downMin: 0.35, downMax: 1.5, bias: 40, evT: -1e9 };
+const TW = { d: 0, max: 400, upMax: 0.6, downMin: 0.2, downMax: 1.5, bias: 40, evT: -1e9 };
 // v7.9: hit sound/ring and net touches play when the DRAWN shuttle gets there (they played up to 0.25 s too early on guests)
 const fxQ = [];
 function fxAt(t, fn) { if (!online() || !(t > hostNow() - TW.d + 1)) fn(); else fxQ.push({ t, fn }); }
@@ -1636,7 +1643,16 @@ let gclk = 0;            // game clock in ms (runs in step(), slow motion includ
 let twT0 = null;         // host time of the hit that doHit is about to start (set for late guest hits), null = now
 const BSTEP = 1 / 240, BSTEP_MS = 1000 / 240;
 const online = () => mode === 'host' || mode === 'guest';
-function hostNow() { return mode === 'guest' ? gclk - (G2.goff || 0) + (G2.pmin || 0) / 2 : gclk; }   // guest: my guess of the host clock
+// v14.2: the measured gap (G2.goff - half ping) creeps and then snaps back by up to ~20 ms, which made the shuttle twitch on guests.
+// G2.cs = the gap that is really used: it follows the measured one slowly (clkTick), and jumps only when the clocks are far apart.
+const CLK = { rate: 0.03, snap: 40 };   // at most 3% faster / slower; ms
+const gapNow = () => G2.cs !== undefined ? G2.cs : (G2.goff || 0) - (G2.pmin || 0) / 2;
+function hostNow() { return mode === 'guest' ? gclk - gapNow() : gclk; }   // guest: my guess of the host clock
+function clkTick(dt) {   // once per frame
+  if (mode !== 'guest' || G2.goff === undefined) { G2.cs = undefined; return; }
+  const w = G2.goff - (G2.pmin || 0) / 2, e = w - G2.cs, m = dt * 1000 * CLK.rate;
+  if (G2.cs === undefined || Math.abs(e) > CLK.snap) G2.cs = w; else G2.cs += Math.max(-m, Math.min(m, e * Math.min(1, dt * 2)));
+}
 function bhPush(t, x, y) {
   const h = S.bh || (S.bh = []), l = h[h.length - 1];
   if (l && t <= l.t) return;
@@ -1685,7 +1701,7 @@ function viewDelay(p) {   // ms: how far in the past player p is drawn on this s
     const gi = gInfo.get(roster[p.slot]); return gi && gi.buf ? gi.buf.d + (gi.pmin !== undefined ? gi.pmin : gi.ping || 0) / 2 : 0;
   }
   const B = p.buf; if (!B || B.off === null || G2.goff === undefined) return 0;
-  return B.off + B.d - G2.goff + (G2.pmin || 0) / 2;
+  return B.off + B.d - gapNow();
 }
 function arriveMs(t) {   // ms until the shuttle comes down to racket height on team t side (no net check, rough)
   const s = { x: S.b.x, y: S.b.y, vx: S.b.vx, vy: S.b.vy, k: S.b.k, g: S.b.g };
@@ -2538,6 +2554,30 @@ function fitRoster(fill = true) {
   mySlot = roster.indexOf('H');
   metaChanged();
 }
+// v14.1 COME BACK: a guest who drops out of a running match (or online tournament) and joins the same room again gets the old place back
+// from the bot. The host knows them by the token of their page (tk), by the token this browser had in this room before a reload (ok),
+// or by their name. Only for the same match: back in the lobby (new readyEp) everyone simply picks a seat.
+const away = [];   // { tk, nm, id, slot, ep, tr: the tournament }
+function awayAdd(id) {   // host, before the guest is forgotten
+  const gi = gInfo.get(id), slot = roster.indexOf(id); if (!gi || !S || (S.ph === 'lobby' && !tour)) return;
+  if (slot < 0 && !(tour && tour.ent.some(e => e.pl.some(p => p.who === id)))) return;
+  away.push({ tk: gi.tk, nm: gi.name, id, slot, ep: readyEp, tr: tour }); if (away.length > 20) away.shift();
+}
+function comeBack(id, gi, ok) {   // host: is this new guest somebody who was playing?
+  const now = performance.now(); if (gi.jt === undefined) gi.jt = now;
+  if (now - gi.jt > 15000 || (S.ph === 'lobby' && !tour) || roster.includes(id) || (tour && tour.ent.some(e => e.pl.some(p => p.who === id)))) return;
+  for (const [o, q] of gInfo)   // the host may not have noticed yet that the old connection is gone
+    if (o !== id && q.tk && (q.tk === gi.tk || (q.tk === ok && now - (q.at || 0) > 1500))) { Net.guests.delete(o); Net.onLeave(o); }
+  const free = a => a.ep === readyEp && a.tr === tour && (tour ? tour.ent.some(e => e.pl.some(p => p.who === a.id)) : roster[a.slot] === '');
+  const L = away.filter(free), a = L.find(a => a.tk && a.tk === gi.tk) || L.find(a => a.nm && a.nm === gi.name) || L.find(a => a.tk && a.tk === ok); if (!a) return;
+  away.splice(away.indexOf(a), 1);
+  if (tour) {
+    for (const e of tour.ent) for (const p of e.pl) if (p.who === a.id) { p.who = id; p.tk = gi.tk || ''; }
+    if (troom) troom.se = troom.se.map(w => w === a.id ? id : w);
+    tourSeatNow(id);
+  } else { roster[a.slot] = id; if (S.players[a.slot]) S.players[a.slot].ctrl = 'net'; }
+  metaChanged(); renderRoom(true); toast(guestName(id) + ' is back.');
+}
 function guestName(id) { const g = gInfo.get(id); return (g && g.name) || 'Player'; }
 function slotName(i) { if (tour && tourSlot && tourNm[i]) return tourNm[i]; const r = roster[i]; return r === 'H' ? myName : r ? guestName(r) : botName(); }
 function slotChar(i) { const r = roster[i]; return r === 'H' ? myChar : r ? cleanCh((gInfo.get(r) || {}).ch) : botCh[i]; }
@@ -2550,7 +2590,7 @@ function hostMeta() {
 }
 function hostSetup() {
   tour = null; tourSlot = null;   // v11.0: nothing left over from an offline tournament
-  rollBots(); joinOrder = []; gInfo.clear(); kicked.clear(); roster = ['H']; readyEp = 1; hostRm = -1; hostEmo.length = 0; fitRoster();
+  rollBots(); joinOrder = []; gInfo.clear(); kicked.clear(); away.length = 0; roster = ['H']; readyEp = 1; hostRm = -1; hostEmo.length = 0; fitRoster();
   S = newState(roomMd, roster.map((r, i) => r === 'H' ? 'me' : r ? 'net' : 'bot'));
   S.ph = 'lobby';
   Net.make = () => S && mode === 'host' ? hostSnapshot() : null;
@@ -2560,7 +2600,7 @@ function hostSetup() {
     fitRoster(); renderRoom(); toast('A player joined');
   };
   Net.onLeave = id => {
-    const had = joinOrder.includes(id), nm = guestName(id);
+    const had = joinOrder.includes(id), nm = guestName(id); awayAdd(id);
     joinOrder = joinOrder.filter(x => x !== id); gInfo.delete(id);
     if (S.ph === 'lobby') fitRoster();
     else { const i = roster.indexOf(id); if (i >= 0) { roster[i] = ''; S.players[i].ctrl = 'bot'; } metaChanged(); }
@@ -2581,6 +2621,7 @@ function hostSetup() {
     if (m.n !== undefined) { const n = cleanName(m.n) || 'Player'; if (n !== gi.name) { gi.name = n; metaChanged(); renderRoom(); } }
     if (m.c !== undefined) { const c = cleanCh(m.c); if (c !== gi.ch) { gi.ch = c; metaChanged(); renderRoom(); } }
     if (m.k && m.k !== gi.tk) { gi.tk = String(m.k).slice(0, 16); claimTok(id, gi.tk); }   // v8.8: a player who was here before the host changed
+    if (m.k) comeBack(id, gi, m.ok);   // v14.1
     if (troom || tour) troomMsg(id, gi, m);
     if (m.w && m.w[0] > gi.ws) {
       gi.ws = m.w[0]; const to = m.w[1] | 0;
@@ -2707,10 +2748,13 @@ function rematchVotes() {   // [players who pressed Rematch, players needed] (bo
 }
 
 // ---------- GUEST ----------
+let oldTok = '';   // v14.1: the token this browser had in this room before the page was loaded again (see comeBack)
+function seatNote() { try { localStorage.setItem('laczSeat', JSON.stringify({ c: Net.code, k: myTok })); } catch (_) {} }
+function seatOld(code) { oldTok = ''; try { const q = JSON.parse(localStorage.getItem('laczSeat') || 'null'); if (q && q.c === code && q.k !== myTok) oldTok = String(q.k).slice(0, 16); } catch (_) {} }
 const G2 = { last: null, lastAt: 0, hc: 0, h: null, expectHs: -1, expectAt: 0, mid: -1, pt: -1, meta: null, ws: 0, want: -1, ready: 0, em: null, rm: -1, nAt: 0, eo: [], ka: 0, skHold: 0, fkId: -1 };
 function guestSetup() {
   S = newState(1, ['net', 'net']); S.ph = 'lobby'; mySlot = -1;
-  Object.assign(G2, { goff: undefined, hd: undefined, lateN: 0, off: undefined, pmin: undefined, age: 0, slot0: -1, hAt: 0, last: null, lastAt: performance.now(), hc: 0, h: null, expectHs: -1, mid: -1, pt: -1, meta: null, ws: 0, want: -1, ready: 0, em: null, rm: -1, nAt: 0, eo: [], ka: 0, skHold: 0, fkId: -1, ue: null, sq: null, sa: null, ts: null,
+  Object.assign(G2, { goff: undefined, cs: undefined, hd: undefined, lateN: 0, off: undefined, pmin: undefined, age: 0, slot0: -1, hAt: 0, last: null, lastAt: performance.now(), hc: 0, h: null, expectHs: -1, mid: -1, pt: -1, meta: null, ws: 0, want: -1, ready: 0, em: null, rm: -1, nAt: 0, eo: [], ka: 0, skHold: 0, fkId: -1, ue: null, sq: null, sa: null, ts: null,
     lock: null, hx: undefined, nf: undefined, ueN: undefined });   // v11.0: a lock from the last room stopped the guest from hitting
   Net.onState = m => onSnapshot(m);
   Net.onLeave = () => { if (!hostGone()) leaveOnline('The host left.'); };   // v8.8: in a tournament room someone else takes over
@@ -2751,7 +2795,9 @@ function onSnapshot(m) {
   const meta = G2.meta; if (!meta) return;
   if (!S || S.md !== m.md || S.players.length !== m.p.length) S = newState(m.md, m.p.map(() => 'net'));
   const newSlot = m.p.length === meta.ro.length ? meta.ro.indexOf(Net.myId) : -1;
-  if (newSlot !== mySlot) { mySlot = newSlot; if (S.players[mySlot]) S.players[mySlot].ctrl = 'me'; }
+  if (newSlot !== mySlot) {
+    if (newSlot >= 0) { seatNote(); if (mySlot < 0 && m.mid === G2.mid && ['serve', 'rally', 'point', 'game'].includes(m.ph)) toast('You are back in the match'); }
+    mySlot = newSlot; if (S.players[mySlot]) S.players[mySlot].ctrl = 'me'; }
   G2.slot0 = mySlot;
   for (const p of S.players) p.ctrl = p.slot === mySlot ? 'me' : 'net';
   diff = meta.df;
@@ -2834,7 +2880,7 @@ function guestMsg() {
     w: [G2.ws, G2.want], r: G2.ready, em: G2.em || [0, 0], rm: G2.rm, pa: pzMenu && mySlot >= 0 ? 1 : 0, ka: G2.ka, km: G2.km, ue: G2.ue,
     p: me ? [Math.round(me.x), Math.round(me.y), +me.sw.toFixed(2), +me.run.toFixed(2), me.air, Math.round(me.st)] : null, s: me ? me.shot : 'c' };
   const L = me && linkOf(me); if (L) m.lk = [L.id, r2d(L.d[mySlot >> 1])];   // v13.3: what I spent of the shared stamina
-  if (now - G2.nAt > 1000) { m.n = myName; m.c = myChar; m.k = myTok; G2.nAt = now; }   // name + character: once a second is enough
+  if (now - G2.nAt > 1000) { m.n = myName; m.c = myChar; m.k = myTok; if (oldTok) m.ok = oldTok; G2.nAt = now; }   // name + character: once a second is enough
   if (G2.sq) m.sq = G2.sq; if (G2.sa) m.sa = G2.sa; if (G2.ts) m.ts = G2.ts;   // v8.8 tournament: swap request, swap answer, take a bot place
   return m;
 }
@@ -2927,7 +2973,7 @@ function landGrace() {
 }
 function guestUpdate(dt, me) {
   if (handing) return;   // v8.8: waiting for the new host
-  if (performance.now() - G2.lastAt > 8000) { if (!hostGone()) leaveOnline('Lost connection to the host.'); return; }
+  if (performance.now() - G2.lastAt > 8000) { if (!hostGone()) { const c = Net.code; leaveOnline('Lost connection. Press Join to get back into the room.'); if (/^[A-Z]{4}$/.test(c)) $('inCode').value = c; } return; }
   if (S.ph === 'lobby') return;
   if (me) {
     selfSkill(me);
@@ -4562,11 +4608,14 @@ function loop(now) {
   if (hitStop > 0) {
     hitStop -= dt;
     if (mode === 'practice') return;   // freeze game + picture
-    acc += dt; let n = 0; while (acc >= STEP - 1e-6 && n < 8) { step(); acc -= STEP; n++; }   // online: game runs, picture holds
+    // Online the game runs on while the picture holds. v14.2: the held time goes into the shuttle's drawing delay, so afterwards it flies on
+    // from where it stood (and catches up little by little) instead of jumping ahead.
+    if (S && !S.b.held) TW.d = Math.min(TW.max, TW.d + dt * 1000);
+    clkTick(dt); acc += dt; let n = 0; while (acc >= STEP - 1e-6 && n < 8) { step(); acc -= STEP; n++; }
     return;
   }
   const sf = tutSlow() * (trOn() && TR.slow && !paused ? 0.5 : 1) * sloF();   // training slow motion + Teleport slow-down
-  acc += dt * sf; let n = 0;
+  clkTick(dt); acc += dt * sf; let n = 0;
   while (acc >= STEP - 1e-6 && n < 8) { step(); acc -= STEP; n++; }
   if (n === 8) acc = 0;   // far behind (tab was hidden): do not try to catch up
   if (!repDraw(dt)) drawSmooth(dt * sf);
@@ -4840,7 +4889,7 @@ let tour = null, tourSlot = null, tourSz = 4, tourFm = 1, tourOnl = 0;   // tour
 const ROUND_NAMES = { 4: ['Semifinal', 'Final'], 8: ['Quarterfinal', 'Semifinal', 'Final'] };
 function uniqNames(n, used) {   // n random bot names that nobody here uses yet
   const out = [];
-  for (let i = 0; i < n; i++) { let nm = randName(), k = 0; while (used.has(nm) && k++ < 60) nm = randName(); used.add(nm); out.push(nm); }
+  for (let i = 0; i < n; i++) { const free = FUN_NAMES.filter(q => !used.has(q)), nm = free.length ? free[Math.floor(Math.random() * free.length)] : randName(); used.add(nm); out.push(nm); }
   return out;
 }
 const entName = pl => pl.map(p => p.nm).join(' / ');
@@ -5066,7 +5115,7 @@ function troomFit() {   // keep people in their seats, bots in empty seats, newc
   troom.se = []; for (let i = 0; i < n; i++) { const w = old[i]; troom.se.push(here(w) ? w : ''); }
   for (let i = n; i < old.length; i++) if (here(old[i])) out.push(old[i]);   // the bracket got smaller: these people need a new seat
   const used = new Set(troom.se.filter(w => w).map(w => w === 'H' ? myName : seatName(w)));
-  for (let i = 0; i < n; i++) if (!troom.bn[i] || used.has(troom.bn[i])) { troom.bn[i] = uniqNames(1, used)[0]; troom.bc[i] = Math.floor(Math.random() * CHARS.length); }
+  for (let i = 0; i < n; i++) if (!troom.bn[i] || used.has(troom.bn[i])) { troom.bn[i] = uniqNames(1, used)[0]; troom.bc[i] = Math.floor(Math.random() * CHARS.length); } else used.add(troom.bn[i]);   // v14.1: a kept name is taken too
   for (const w of out) { const e = troom.se.indexOf(''); if (e >= 0) troom.se[e] = w; else if (w === 'H') troom.se[n - 1] = 'H'; }
   if (!troom.se.includes('H')) { const e = troom.se.indexOf(''); troom.se[e >= 0 ? e : n - 1] = 'H'; }
   if (S && S.ph === 'lobby') for (const id of joinOrder) {
@@ -5361,16 +5410,18 @@ async function takeOver(code, mt, last) {
     }
   } else { tour = null; troomBack(); }
 }
+function tourSeatNow(id) {   // put guest id on the court if their match is being played
+  if (!tour || !tourSlot) return;
+  const e = [tour.ent[tourEnt[0]], tour.ent[tourEnt[1]]], fm = tour.fm || 1;
+  const pl = fm === 1 ? [e[0].pl[0], e[1].pl[0]] : [e[0].pl[0], e[1].pl[0], e[0].pl[1], e[1].pl[1]];
+  pl.forEach((p, i) => { if (p.who === id && roster[i] !== id) { roster[i] = id; if (S.players[i]) S.players[i].ctrl = 'net'; } });
+}
 function claimTok(id, tk) {   // a player came back after a host change: give the place back
   if (!handInfo[tk]) return;
   const w = 'tk:' + tk; let hit = false;
   if (troom) troom.se.forEach((x, i) => { if (x === w) { troom.se[i] = id; hit = true; } });
   if (tour) for (const e of tour.ent) for (const p of e.pl) if (p.who === w) { p.who = id; hit = true; }
-  if (tour && tourSlot) {
-    const e = [tour.ent[tourEnt[0]], tour.ent[tourEnt[1]]], fm = tour.fm || 1;
-    const pl = fm === 1 ? [e[0].pl[0], e[1].pl[0]] : [e[0].pl[0], e[1].pl[0], e[0].pl[1], e[1].pl[1]];
-    pl.forEach((p, i) => { if (p.who === id && roster[i] !== id) { roster[i] = id; if (S.players[i]) S.players[i].ctrl = 'net'; } });
-  }
+  tourSeatNow(id);
   if (hit) { const g = gInfo.get(id); if (g && g.name === undefined) g.name = handInfo[tk].nm; delete handInfo[tk]; metaChanged(); renderRoom(true); }
 }
 setInterval(() => {   // after the wait, places nobody came back for are played by bots
@@ -5566,7 +5617,7 @@ async function joinCode(v, el) {
   if (!conBegin(stEl)) return;
   unlockAudio(); leaveOnline();
   stEl.textContent = 'Joining room ' + code + '…'; stEl.classList.remove('err');
-  try { await netJoin(code); if (conStop) { Net.close(); stEl.textContent = ''; return; } mode = 'guest'; guestSetup(); $('roomCode').textContent = code; stEl.textContent = ''; show('room'); renderRoom(true); setHash(code); }
+  try { await netJoin(code); if (conStop) { Net.close(); stEl.textContent = ''; return; } mode = 'guest'; seatOld(code); guestSetup(); $('roomCode').textContent = code; stEl.textContent = ''; show('room'); renderRoom(true); setHash(code); }
   catch (e) { netErr(e); }
   finally { conBusy = false; }
 }
